@@ -84,6 +84,8 @@ An `open` promise transitions to `broken` for exactly four reasons:
 | `stuck` | Worker explicitly reports it cannot proceed. | *"Worker is stuck. Send guidance to resume, or cancel?"* |
 | `question` | Worker needs a decision from the human before continuing. | The worker's single question. |
 
+A hook that can refuse "done" may give the worker one retry: the promise stays `open` after the refusal and breaks with `evidence_failed` only if the retry still fails.
+
 Deadline timers must live in the core (not inside agent hooks), because hooks only run while an agent is actively executing.
 
 ---

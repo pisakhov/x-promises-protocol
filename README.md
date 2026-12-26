@@ -2,6 +2,8 @@
 
 A small local protocol for agent-to-agent handoffs.
 
+**Use it without this code:** copy [`PROMPT.md`](./PROMPT.md) into any coding agent or harness.
+
 When one agent hands work to another, it records a **promise**: who does it, the expected result, a deadline, and the evidence that proves it is done.
 
 - **Silence means on track.** No progress spam while work is in flight.
