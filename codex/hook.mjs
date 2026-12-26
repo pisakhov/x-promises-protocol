@@ -52,10 +52,11 @@ function matchingOpenPromises(payload, storePath) {
   const open = listPromises({ state: "open", storePath });
   if (open.length === 0) return [];
 
+  // XPP_WORKER names the session itself, not the subagents it starts
   const keys = [
     payload.agent_id,
     payload.agent_type,
-    process.env.XPP_WORKER,
+    payload.hook_event_name === "Stop" ? process.env.XPP_WORKER : undefined,
   ].filter((v) => typeof v === "string" && v.trim());
 
   if (keys.length > 0) {

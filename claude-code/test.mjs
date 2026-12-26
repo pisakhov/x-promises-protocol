@@ -149,4 +149,16 @@ test("Claude Code adapter: leaves a running background worker alone, then checks
     { ...env, XPP_WORKER: "someone-else" },
   );
   assert.equal(other.status, 0);
+
+  // A helper subagent is not held for the session's own promise
+  const own = createPromise(
+    { from: "lead", to: "coder", expect: "Write mine.txt", deadline: "10m", evidence: [{ kind: "file_exists", path: path.join(dir, "mine.txt") }] },
+    { storePath },
+  );
+  const helper = runHook(
+    { hook_event_name: "SubagentStop", agent_id: "h1", agent_type: "Explore", stop_hook_active: false, cwd: dir },
+    { ...env, XPP_WORKER: "coder" },
+  );
+  assert.equal(helper.status, 0);
+  assert.equal(getPromise(own.id, { storePath }).attempts, 0);
 });
