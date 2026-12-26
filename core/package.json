@@ -1,0 +1,19 @@
+{
+  "name": "x-promises-protocol",
+  "version": "0.1.0",
+  "description": "Minimal local core, CLI, deadline timer, and calm UI for the X Promises Protocol (XPP).",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "xpp": "./bin/xpp.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/core.test.mjs"
+  }
+}
