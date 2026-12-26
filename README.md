@@ -44,13 +44,13 @@ Each folder contains a thin adapter, install steps, and a runnable end-to-end ch
 
 | Integration | Hook / Extension | Refuses "done" when evidence fails? | What was tested |
 | --- | --- | --- | --- |
-| [`claude-code/`](./claude-code) | `SessionStart`, `SubagentStart`, `SubagentStop`, `Stop` | Yes (exit code `2` + `stderr` on first failure; breaks for UI card on retry) | Simulated hook stdin/stdout (`node --test claude-code/test.mjs`) |
+| [`claude-code/`](./claude-code) | `SessionStart`, `SubagentStart`, `SubagentStop`, `Stop` | Yes (exit code `2` + `stderr` on first failure; breaks for UI card on retry) | **Real Claude Code 2.1.358**, print mode, Haiku: refused then kept, broken after one retry, subagent handoff ([details](./claude-code#tested-in-real-claude-code)). Also simulated (`node --test claude-code/test.mjs`) |
 | [`codex/`](./codex) | `SessionStart`, `SubagentStart`, `SubagentStop`, `Stop` | Yes, via continuation (`{"decision":"block","reason":"..."}` sends a continuation prompt; breaks on retry) | Simulated hook stdin/stdout (`node --test codex/test.mjs`) |
 | [`pi/`](./pi) | `ExtensionAPI` (`session_start`, `agent_before_settle`, `/xpp`) | Yes (`agent_before_settle` returns `continue: true` on first failure; breaks + notifies on retry) | Simulated `ExtensionAPI` harness (`node --test pi/test.mjs`) |
 | [`langchain/`](./langchain) | `AgentMiddleware` (`wrap_tool_call`, `after_model`) | Yes (`after_model` returns `jump_to: "model"` until `max_retries`, then breaks for UI card) | Simulated + real `langchain` `create_agent` with a fake chat model (`python3 langchain/test_middleware.py`) |
 | [`google-adk/`](./google-adk) | `before_agent_callback`, `after_model_callback`, `after_agent_callback`, `before_tool_callback` | Partial: standalone `LlmAgent` replaces the reply and breaks the promise; retry loops require `LoopAgent` (`loop_mode=True`) | Simulated + real `google-adk` `LlmAgent` & `LoopAgent` with a fake `BaseLlm` (`python3 google-adk/test_callbacks.py`) |
 
-No paid model calls were used in any test.
+The only real model calls were the Claude Code runs. Every other test is simulated or uses a fake model.
 
 ## Core & tests
 
@@ -66,6 +66,7 @@ python3 google-adk/test_callbacks.py
 ## Security & limits
 
 - **Evidence commands run locally with your user permissions.** Accept evidence only from whoever creates the promise (`from`), never from a worker's reply or stop-hook output. Evidence on an existing promise is immutable.
+- **The store is a plain file.** An agent with shell access could edit it. XPP catches a false "done"; it does not stop a hostile agent.
 - **Localhost only.** The UI server refuses to bind to anything other than `127.0.0.1` / `localhost` / `::1`.
 - **Hooks do not run while idle.** Keep `xpp ui` or `xpp watch` running so the core deadline timer can catch late promises even when no agent hook fires.
 - **Small v0.1 scope.** Local JSON storage (`~/.xpp/promises.json` or `$XPP_STORE`) and two evidence kinds (`command`, `file_exists`). See each integration's README for tool-specific constraints.
