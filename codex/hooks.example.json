@@ -1,0 +1,50 @@
+{
+  "description": "XPP promise verification hooks for Codex.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node /path/to/x-promises-protocol/codex/hook.mjs",
+            "statusMessage": "Loading XPP status"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node /path/to/x-promises-protocol/codex/hook.mjs",
+            "statusMessage": "Injecting XPP promise context"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node /path/to/x-promises-protocol/codex/hook.mjs",
+            "statusMessage": "Checking XPP promise evidence"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node /path/to/x-promises-protocol/codex/hook.mjs",
+            "statusMessage": "Checking XPP promise evidence"
+          }
+        ]
+      }
+    ]
+  }
+}
