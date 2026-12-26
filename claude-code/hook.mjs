@@ -151,7 +151,7 @@ async function main() {
           .filter((r) => !r.ok)
           .map((r) => r.summary)
           .join("; ");
-        failures.push(`${p.id} (${detail})`);
+        failures.push(`${p.id} "${p.expect}" (${detail})`);
       }
     }
 

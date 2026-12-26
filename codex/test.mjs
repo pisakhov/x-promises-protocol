@@ -49,6 +49,7 @@ test("Codex adapter: returns JSON block continuation when evidence fails, breaks
   const firstJson = JSON.parse(first.stdout);
   assert.equal(firstJson.decision, "block");
   assert.match(firstJson.reason, /127\.0\.0\.1:7420/);
+  assert.match(firstJson.reason, /"Produce build\.ok"/);
   assert.equal(getPromise(p.id, { storePath }).state, "open");
 
   // 2. Second Stop (already continued) still failing -> breaks promise and returns systemMessage with UI link

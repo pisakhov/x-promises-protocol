@@ -58,6 +58,8 @@ test("Claude Code adapter: blocks done with exit 2 when evidence fails, keeps wh
   );
   assert.equal(blocked.status, 2);
   assert.match(blocked.stderr, /XPP refused "done"/);
+  // The refusal says what was promised, or the worker cannot know what to fix
+  assert.match(blocked.stderr, /"Write report\.md"/);
   assert.equal(getPromise(p.id, { storePath }).state, "open");
 
   // 3. Worker still fails on retry (stop_hook_active: true) -> breaks promise for UI card and exits 0
