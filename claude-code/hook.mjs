@@ -46,7 +46,16 @@ function maybeEnsureUi() {
 }
 
 function matchingOpenPromises(payload, storePath) {
-  const open = listPromises({ state: "open", storePath });
+  // Claude Code runs subagents in the background: the lead can stop while a worker is still
+  // working. That promise is on track, and the worker's own SubagentStop checks it.
+  const inFlight = new Set(
+    payload.hook_event_name === "Stop"
+      ? (payload.background_tasks || [])
+          .filter((t) => t.status === "running")
+          .flatMap((t) => [t.id, t.agent_type])
+      : [],
+  );
+  const open = listPromises({ state: "open", storePath }).filter((p) => !inFlight.has(p.to));
   if (open.length === 0) return [];
 
   const keys = [
@@ -61,7 +70,7 @@ function matchingOpenPromises(payload, storePath) {
   }
 
   // On top-level Stop (not an internal unnamed subagent), gate open promises if XPP_WORKER is unset
-  if (payload.hook_event_name === "Stop") {
+  if (payload.hook_event_name === "Stop" && !process.env.XPP_WORKER) {
     return open;
   }
 
@@ -97,11 +106,8 @@ async function main() {
       const evidence = [];
       if (cmd) evidence.push({ kind: "command", cmd, cwd });
       if (file) evidence.push({ kind: "file_exists", path: file, cwd });
-      const worker =
-        payload.tool_input?.subagent_type ||
-        payload.tool_input?.name ||
-        process.env.XPP_WORKER ||
-        "subagent";
+      // Must equal the agent_type that SubagentStop reports for this worker
+      const worker = payload.tool_input?.subagent_type || "general-purpose";
       const expect =
         payload.tool_input?.description ||
         process.env.XPP_HANDOFF_EXPECT ||

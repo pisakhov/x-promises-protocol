@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { createPromise, getPromise } from "../core/src/index.mjs";
+import { createPromise, getPromise, listPromises } from "../core/src/index.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const HOOK = path.join(__dirname, "hook.mjs");
@@ -103,4 +103,50 @@ test("Claude Code adapter: blocks done with exit 2 when evidence fails, keeps wh
   );
   assert.equal(ok.status, 0);
   assert.equal(getPromise(p2.id, { storePath }).state, "kept");
+});
+
+test("Claude Code adapter: leaves a running background worker alone, then checks it at its own stop", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "xpp-cc-bg-"));
+  const storePath = path.join(dir, "promises.json");
+  const env = { XPP_STORE: storePath, XPP_HANDOFF_FILE: "result.txt", XPP_WORKER: "" };
+
+  // Handoff with no subagent_type: Claude Code runs the general-purpose agent
+  const handoff = runHook(
+    { hook_event_name: "PreToolUse", tool_name: "Agent", tool_input: { description: "Write result.txt" }, cwd: dir },
+    env,
+  );
+  assert.equal(handoff.status, 0);
+  const [p] = listPromises({ storePath });
+  assert.equal(p.to, "general-purpose");
+
+  // The lead stops while the worker is still running: silence, promise untouched
+  const running = [{ id: "a1", type: "subagent", status: "running", agent_type: "general-purpose" }];
+  for (const stop_hook_active of [false, true]) {
+    const lead = runHook({ hook_event_name: "Stop", stop_hook_active, background_tasks: running, cwd: dir }, env);
+    assert.equal(lead.status, 0);
+    assert.equal(lead.stdout + lead.stderr, "");
+  }
+  assert.equal(getPromise(p.id, { storePath }).state, "open");
+  assert.equal(getPromise(p.id, { storePath }).attempts, 0);
+
+  // The worker's own stop is checked even though it still lists itself as running
+  const worker = runHook(
+    {
+      hook_event_name: "SubagentStop",
+      agent_id: "a1",
+      agent_type: "general-purpose",
+      stop_hook_active: false,
+      background_tasks: running,
+      cwd: dir,
+    },
+    env,
+  );
+  assert.equal(worker.status, 2);
+
+  // A session named for another worker is not held by this promise
+  const other = runHook(
+    { hook_event_name: "Stop", stop_hook_active: false, background_tasks: [], cwd: dir },
+    { ...env, XPP_WORKER: "someone-else" },
+  );
+  assert.equal(other.status, 0);
 });

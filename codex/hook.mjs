@@ -63,7 +63,7 @@ function matchingOpenPromises(payload, storePath) {
     if (exact.length > 0) return exact;
   }
 
-  if (payload.hook_event_name === "Stop") {
+  if (payload.hook_event_name === "Stop" && !process.env.XPP_WORKER) {
     return open;
   }
   return [];
