@@ -10,6 +10,7 @@
  *
  * Security rule: evidence commands are NEVER read from worker replies or hook payloads.
  */
+import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -48,8 +49,38 @@ function maybeEnsureUi() {
   }
 }
 
+// Codex's Stop payload does not list running subagents, so the adapter keeps its own note:
+// one file per worker, from SubagentStart until XPP lets that worker stop. Subagent hooks
+// carry the parent's session_id, so the notes are grouped by session.
+const safeName = (value) => String(value).replace(/[^\w-]/g, "_");
+
+function sessionNotes(storePath, payload) {
+  return path.join(`${storePath}.running`, safeName(payload.session_id));
+}
+
+function noteRunning(storePath, payload) {
+  const dir = sessionNotes(storePath, payload);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, safeName(payload.agent_id)), String(payload.agent_type || ""));
+}
+
+function noteStopped(storePath, payload) {
+  fs.rmSync(path.join(sessionNotes(storePath, payload), safeName(payload.agent_id)), { force: true });
+}
+
+function runningWorkers(storePath, payload) {
+  const dir = sessionNotes(storePath, payload);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).flatMap((id) => [id, fs.readFileSync(path.join(dir, id), "utf8")]);
+}
+
 function matchingOpenPromises(payload, storePath) {
-  const open = listPromises({ state: "open", storePath });
+  // The lead can stop while a worker is still working. That promise is on track, and the
+  // worker's own SubagentStop checks it.
+  const inFlight = new Set(
+    payload.hook_event_name === "Stop" ? runningWorkers(storePath, payload) : [],
+  );
+  const open = listPromises({ state: "open", storePath }).filter((p) => !inFlight.has(p.to));
   if (open.length === 0) return [];
 
   // XPP_WORKER names the session itself, not the subagents it starts
@@ -76,6 +107,10 @@ async function main() {
   const storePath = defaultStorePath();
 
   if (event === "SessionStart") {
+    // Nothing is running yet in a new or resumed session: drop notes left by a killed worker
+    if (payload.source === "startup" || payload.source === "resume") {
+      fs.rmSync(sessionNotes(storePath, payload), { recursive: true, force: true });
+    }
     maybeEnsureUi();
     const open = listPromises({ state: "open", storePath });
     const broken = listPromises({ state: "broken", storePath });
@@ -91,6 +126,7 @@ async function main() {
   }
 
   if (event === "SubagentStart") {
+    if (payload.agent_id) noteRunning(storePath, payload);
     const active = matchingOpenPromises(payload, storePath);
     if (active.length === 0) {
       console.log(JSON.stringify({}));
@@ -109,8 +145,12 @@ async function main() {
   }
 
   if (event === "SubagentStop" || event === "Stop") {
+    const workerStops = () => {
+      if (event === "SubagentStop" && payload.agent_id) noteStopped(storePath, payload);
+    };
     const active = matchingOpenPromises(payload, storePath);
     if (active.length === 0) {
+      workerStops();
       console.log(JSON.stringify({}));
       return;
     }
@@ -130,6 +170,7 @@ async function main() {
     }
 
     if (failures.length === 0) {
+      workerStops();
       console.log(JSON.stringify({}));
       return;
     }
@@ -148,6 +189,7 @@ async function main() {
     }
 
     // Already continued once and still failing -> promise is now broken in store; show UI link and stop.
+    workerStops();
     console.log(
       JSON.stringify({
         systemMessage: `XPP promise broke after continuation: ${failures.join(" | ")}. Review card at ${UI_URL}`,

@@ -97,3 +97,50 @@ test("Codex adapter: returns JSON block continuation when evidence fails, breaks
   assert.deepEqual(JSON.parse(kept.stdout), {});
   assert.equal(getPromise(p2.id, { storePath }).state, "kept");
 });
+
+test("Codex adapter: leaves a running subagent alone until XPP lets it stop", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "xpp-codex-bg-"));
+  const storePath = path.join(dir, "promises.json");
+  const env = { XPP_STORE: storePath, XPP_WORKER: "" };
+  const base = { session_id: "s1", cwd: dir };
+  const worker = { ...base, agent_id: "a1", agent_type: "default" };
+  const record = () =>
+    createPromise(
+      {
+        from: "lead",
+        to: "default",
+        expect: "Write result.txt",
+        deadline: "10m",
+        evidence: [{ kind: "file_exists", path: path.join(dir, "result.txt") }],
+      },
+      { storePath },
+    );
+  const answer = (payload) => {
+    const run = runHook(payload, env);
+    assert.equal(run.status, 0);
+    return JSON.parse(run.stdout);
+  };
+  const leadStop = (stop_hook_active) => answer({ ...base, hook_event_name: "Stop", stop_hook_active });
+  const workerStop = (stop_hook_active) =>
+    answer({ ...worker, hook_event_name: "SubagentStop", stop_hook_active });
+
+  const p = record();
+  answer({ ...worker, hook_event_name: "SubagentStart" });
+
+  // The lead stops while the worker runs: silence, promise untouched
+  assert.deepEqual(leadStop(false), {});
+  assert.deepEqual(leadStop(true), {});
+  assert.equal(getPromise(p.id, { storePath }).attempts, 0);
+
+  // Refused workers keep running, so the lead still leaves the promise alone
+  assert.equal(workerStop(false).decision, "block");
+  assert.deepEqual(leadStop(true), {});
+  assert.equal(getPromise(p.id, { storePath }).state, "open");
+
+  // Once XPP lets the worker stop, the lead is checked again for later promises
+  assert.equal(workerStop(true).decision, undefined);
+  assert.equal(getPromise(p.id, { storePath }).state, "broken");
+  const p2 = record();
+  assert.equal(leadStop(false).decision, "block");
+  assert.equal(getPromise(p2.id, { storePath }).attempts, 1);
+});
