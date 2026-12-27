@@ -172,7 +172,9 @@ test("UI server binds strictly to localhost, runs deadline timer, and serves UI 
     assert.match(html, /XPP/);
     assert.doesNotMatch(html, /@@|https?:\/\//);
     assert.match(html, /data:font\/woff2;base64,d09GMg/);
-    assert.equal(html.match(/data:image\/webp;base64,UklGR/g)?.length, 3);
+    assert.match(html, /<svg viewBox="0 0 100 100">/);
+    assert.match(html, /<svg class="thread"/);
+    assert.doesNotMatch(html, /<img |<script src=|data:image\/webp/);
 
     // Wait for core server timer to trip the 150ms deadline automatically
     await new Promise((r) => setTimeout(r, 280));

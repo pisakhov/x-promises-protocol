@@ -13,215 +13,211 @@
     }
     :root {
       color-scheme: dark;
-      --page: #111114;
-      --surface: #080809;
-      --ink: #fffaf5;
-      --muted: #c0bcbc;
-      --line: #333135;
-      --accent: #ffb57c;
-      --button: #ffb57c;
-      --on-button: #190d05;
-      --field: #201e1e;
+      --page: #101116;
+      --surface: #16171e;
+      --ink: #faf9ff;
+      --muted: #b6b8c8;
+      --line: #40424f;
+      --accent: #ffbe78;
+      --work: #8bcdff;
+      --done: #72e1af;
+      --button: #ffbe78;
+      --on-button: #241407;
+      --field: #101116;
     }
     :root[data-theme="light"] {
       color-scheme: light;
-      --page: #f4f3f2;
+      --page: #f4f4f7;
       --surface: white;
-      --ink: #181518;
-      --muted: #625d60;
-      --line: #e0dcdc;
-      --accent: #a73e04;
-      --button: #a73e04;
+      --ink: #181827;
+      --muted: #575967;
+      --line: #d5d6df;
+      --accent: #a64300;
+      --work: #0065a0;
+      --done: #00724e;
+      --button: #a64300;
       --on-button: white;
-      --field: #faf8f6;
+      --field: #fafafd;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: flex;
       background: var(--page);
       color: var(--ink);
-      font: 570 15px/1.45 Manrope, sans-serif;
-      word-spacing: .08em;
+      font: 560 15px/1.45 Manrope, sans-serif;
       overflow-wrap: anywhere;
     }
     main {
-      width: min(100%, 850px);
-      margin: clamp(0px, 12vh - 72px, 110px) auto auto;
-      padding: 20px 14px;
-      --pad: clamp(18px, 5.6vw, 30px);
+      width: min(100%, 780px);
+      margin: clamp(0px, 15vh - 40px, 130px) auto 0;
+      padding: 16px 10px;
+      --pad: clamp(14px, 4vw, 28px);
     }
     button, input {
       padding: 0;
       min-height: 44px;
       font: inherit;
       color: inherit;
-      word-spacing: inherit;
       background: transparent;
       border: none;
     }
-    button { text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+    button { text-align: left; cursor: pointer; overflow-wrap: anywhere; touch-action: manipulation; }
     button:disabled { opacity: .55; cursor: wait; }
-    button:active { opacity: .75; }
-    button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    button:active { opacity: .8; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     .card {
-      border-radius: 24px;
-      overflow: hidden;
+      border-radius: 26px;
+      padding: var(--pad);
       background: var(--surface);
-      box-shadow: 0 8px 32px #1008000a;
+      box-shadow: 0 12px 38px #05072010;
     }
-    .mast {
-      background: #080809;
-      color: #fffaf5;
-    }
-    header, .meta, .fact, .actions, .answer, .entry, .queue {
+    .mast, .fact, .entry, .actions, .answer {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
-    header { padding: 14px var(--pad) 0; gap: 13px; min-height: 58px; }
-    .brand { font-weight: 800; font-size: 25px; line-height: 1; letter-spacing: -.065em; }
-    .status { flex: 1; display: flex; align-items: center; gap: 9px; color: #ffb57c; font-size: 14px; font-weight: 740; }
-    .status::before {
+    .mast {
+      --size: clamp(68px, 12vw, 88px);
+      align-items: flex-start;
+      margin: 6px -6px clamp(18px, 4vw, 28px);
+      gap: 0;
+    }
+    .pile {
+      color: var(--done);
+      font-weight: 760;
+      text-align: center;
+      border-radius: 14px;
+      min-width: 44px;
+      padding: 0 6px;
+      margin: calc(var(--size) / 2 - 22px) 4px 0 0;
+    }
+    .pile:hover, .pile[aria-expanded=true] { background: var(--field); }
+    .queue {
+      display: flex;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 0;
+      row-gap: 16px;
+      align-items: flex-start;
+      isolation: isolate;
+    }
+    .node {
+      flex: 1 0 33.333%;
+      position: relative;
+      min-width: 0;
+      text-align: center;
+      border-radius: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 650;
+    }
+    .node::before {
       content: "";
-      height: 6px;
-      width: 6px;
+      position: absolute;
+      left: 0; right: 0; top: calc(var(--size) / 2);
+      height: 1px; z-index: -1;
+      background: #ffcd96;
+      box-shadow: 0 0 4px #ff903b, 0 0 12px 2px #ff883250;
+    }
+    .node::after {
+      content: "";
+      position: absolute;
+      top: calc(var(--size) / 2 - 3px);
+      left: 0; right: 0; height: 6px;
+      z-index: -1;
+      border-block: 1px solid #ffae5844;
       border-radius: 50%;
-      background: currentColor;
-      box-shadow: 0 0 10px #ff924b;
+      box-shadow: 0 0 18px #ff913240;
     }
-    .track { background-image: url("data:image/webp;base64,@@track.webp@@"); }
-    .break { background-image: url("data:image/webp;base64,@@break.webp@@"); }
-    .kept { background-image: url("data:image/webp;base64,@@kept.webp@@"); }
-    .empty .signal, .offline .signal { opacity: .38; }
-    .offline .status { color: #c0bcbc; }
-    .offline .status::before { box-shadow: none; }
-    .body { border-top: 1px solid var(--line); padding: 20px var(--pad) var(--pad); }
-    :root[data-theme="light"] .body { padding-top: var(--pad); }
-    .meta, .small, .note, .more { font-size: 14px; color: var(--muted); }
-    .meta { flex-wrap: wrap; gap: 4px 8px; align-items: start; margin-bottom: 13px; font-weight: 610; }
-    time, .key { flex: none; }
-    h1 {
-      margin: 0 0 22px;
-      font-size: clamp(26px, 7.8vw, 38px);
-      letter-spacing: -.035em;
-      word-spacing: .09em;
-      line-height: 1.16;
-      font-weight: 730;
-      text-wrap: balance;
+    .node time { display: block; margin-top: 10px; text-wrap: balance; }
+    .node[aria-pressed=true] { color: var(--ink); font-weight: 800; }
+    .open { --tone: var(--work); --badge: #8bcdff; }
+    .broken { --tone: var(--accent); --badge: #ffbe78; }
+    .kept { --tone: var(--done); --badge: #72e1af; }
+    .gem {
+      position: relative;
+      display: block;
+      width: var(--size);
+      margin: auto;
+      border-radius: 50%;
+      background: var(--surface);
     }
-    .empty h1 { color: var(--muted); text-align: center; margin: 0; font-size: 21px; }
-    .fact, .entry {
-      min-height: 52px;
-      padding: 10px 0;
-      width: 100%;
-      border-top: 1px solid var(--line);
-      font-weight: 690;
+    .gem svg { display: block; width: 100%; }
+    .node[aria-pressed=true] .gem {
+      box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--tone), 0 0 20px var(--badge);
     }
-    .key { color: var(--muted); font-size: 13px; font-weight: 590; width: 70px; }
+    .gem .badge {
+      width: 32%; aspect-ratio: 1;
+      position: absolute; bottom: 0; right: -1px;
+      border-radius: 50%;
+      background: var(--badge);
+      color: #151525;
+      box-shadow: 0 0 0 2px var(--surface);
+    }
+    .gem > svg:first-child {
+      border-radius: 50%;
+      box-shadow: 0 3px 8px #08082133;
+    }
+    .gem .thread {
+      position: absolute; inset: 0; overflow: visible;
+      pointer-events: none; filter: drop-shadow(0 0 3px #00cc83);
+    }
+    .offline .mast { opacity: .45; }
+    .fact, .entry { width: 100%; border-radius: 12px; }
+    .fact { --size: clamp(44px, 8vw, 60px); }
     .grow { flex: 1; min-width: 0; }
     .grow > span { display: block; }
-    .fact .grow { white-space: pre-line; }
-    .more { white-space: pre-line; padding: 0 0 15px; line-height: 1.65; }
+    .title { font-weight: 780; font-size: clamp(16px, 3vw, 21px); letter-spacing: -.025em; line-height: 1.3; }
+    .report { margin-top: 3px; font-size: clamp(13px, 2vw, 15px); color: var(--muted); }
+    .status { flex: none; font-weight: 750; font-size: clamp(13px, 2vw, 15px); color: var(--tone); }
+    .small, .note, .more { font-size: 14px; color: var(--muted); }
+    .more { white-space: pre-line; margin: 12px 0; line-height: 1.7; }
+    .entry { padding: 10px 0; }
+    .entry time { flex: none; }
     .chev { flex: none; color: var(--muted); }
-    .accent, .bad, .now .grow, .proof .grow { color: var(--accent); }
+    .bad { color: var(--accent); }
     .tick {
       display: inline-block;
-      width: 13px;
-      height: 8px;
-      border: solid currentColor;
+      width: 12px; height: 7px;
+      color: var(--done); border: solid currentColor;
       border-width: 0 0 2px 2px;
       transform: rotate(-45deg);
-      margin: 0 10px 3px 1px;
+      margin: 0 6px 3px 1px;
     }
-    .actions, .answer { margin-top: 16px; gap: 8px; }
+    .actions, .answer { margin-top: 14px; gap: 10px; }
     .actions { flex-wrap: wrap; }
     .act { font-size: 14px; font-weight: 750; padding: 0 5px; text-align: center; }
-    .act[data-act="cancel"] { color: var(--muted); }
+    .act[data-act="cancel"] { color: var(--muted); margin-left: auto; }
     .go, .solid { padding: 0 16px; border-radius: 24px; background: var(--button); color: var(--on-button); }
     input { flex: 1; min-width: 0; font-size: 16px; border: 1px solid var(--line); padding: 0 14px; background: var(--field); border-radius: 22px; }
     input::placeholder { color: var(--muted); opacity: 1; }
     .note { text-align: center; margin: 12px 0 0; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .mast { position: relative; isolation: isolate; padding-bottom: 18px; }
-
-    .pile {
-      padding: 0 14px; border: 1px solid #403734; border-radius: 24px;
-      font-size: 14px; font-weight: 700; color: #ffcb9e;
-    }
-    .pile[aria-expanded=true] { background: #ffb57c; color: #190d05; }
-    .signal {
-      width: 100%; height: 114px; background-size: 100% 100%;
-      mask-image: linear-gradient(transparent, black 30%, black 65%, transparent);
-    }
-    .queue + .signal {
-      position: absolute; top: 48px; z-index: -1; opacity: .65;
-    }
-    .queue {
-      display: flex; flex-wrap: wrap; gap: 15px 0;
-      margin: 21px 10px 0; align-items: start;
-    }
-    .node, .present {
-      position: relative; text-align: center; font-size: 13px; border-radius: 12px;
-      font-weight: 620; color: #d5cccc; min-width: 0;
-    }
-    .node { flex: 1 0 86px; }
-    .dense .node { flex-basis: 72px; }
-    .present { flex: 0 0 46px; color: #ffc49a; }
-    .node::before, .present::before {
-      content: ""; position: absolute; top: 35px; left: 0; right: 0; height: 1px;
-      background: #ffb578; box-shadow: 0 0 5px #ff7825, 0 0 12px 1px #ff672e99; z-index: -1;
-    }
-    .present::after {
-      content: ""; display: block; position: absolute; top: 31px; left: calc(50% - 4px); width: 9px; height: 9px;
-      background: #fff6ea; box-shadow: 0 0 9px 3px #ff9045; border-radius: 50%;
-    }
-    .present { padding-top: 76px; }
-    .node b {
-      display: block; font-size: 15px; color: #fffaf5; margin: 4px 3px 0;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .gem {
-      position: relative; display: grid; place-items: center; width: 70px; height: 70px;
-      margin: auto; border-radius: 50%; border: 2px solid transparent;
-    }
-    .gem svg {
-      width: 58px; border-radius: 50%; background: radial-gradient(#301a16, #100e0f 70%);
-      box-shadow: 0 0 0 1px #80523c, 0 3px 14px #120802;
-    }
-    .node[aria-pressed=true] .gem {
-      border-color: #ffbf8a; background: #140e0c;
-      box-shadow: 0 0 16px #ff823f80, inset 0 0 10px #ff712d55;
-    }
-    .node[aria-pressed=true] b, .urgent b, .urgent { color: #ffb57c; }
-    .urgent .gem::after {
-      content: "?"; position: absolute; top: -3px; right: -2px; font-size: 16px;
-      width: 24px; height: 24px; background: #ffb57c; color: #190d05;
-      border-radius: 50%; font-weight: 800; box-shadow: 0 0 14px #ff823f99;
-    }
-    .node:hover .gem { background: #ffbb7f33; }
-    .node:active .gem { transform: scale(.93); }
-    .offline .queue, .offline .queue + .signal { opacity: .38; }
-    .meta strong { color: var(--ink); }
-    .meta time { flex: initial; }
-    .activity { align-items: start; padding: 15px 0; }
-    .activity small { display: block; color: var(--muted); font-weight: 550; margin-top: 3px; }
     .history { max-height: 48vh; overflow: auto; }
-    .history .entry:first-child { border: none; }
-    @media (max-width: 360px) {
-      .queue { margin-inline: 4px; }
-      .node { flex-basis: 74px; }
-      .present { flex-basis: 40px; }
-      .brand { font-size: 21px; }
-      .pile { padding: 0 9px; }
+    .mast:has(.dense) { --size: 62px; }
+    .dense .node { flex-basis: 12.5%; }
+    @media (max-width: 749px) {
+      .dense .node { flex-basis: 25%; font-size: 12px; }
+      .mast:has(.dense) { --size: clamp(44px, 14vw, 68px); }
     }
-    @media (max-width: 360px) {
-      .meta, .fact, .entry { font-size: 13px; gap: 10px; }
-      .actions .act { padding: 0 6px; font-size: 13px; }
-      .actions .go { padding: 0 12px; }
+    @media (max-width: 365px) {
+      .node { flex-basis: 33%; font-size: 12px; }
+      .mast { --size: 54px; }
+      .fact { gap: 8px; --size: 38px; }
+      .actions .act { font-size: 13px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .node .gem { transition: transform .16s ease-out; }
+      .node:hover .gem { transform: translateY(-2px); }
+      .node:active .gem { transform: scale(.9); }
+      .open .gaze { animation: glance 5s ease-in-out infinite; }
+      .node:nth-child(even) .gaze { animation-delay: -2.4s; }
+      .node:nth-child(3n) .gaze { animation-delay: -1.2s; }
+      .offline .gaze { animation: none; }
+      @keyframes glance {
+        0%, 38%, 100% { transform: translate(2px, 1px); }
+        43%, 74% { transform: translate(-3px, 2px); }
+      }
     }
   </style>
 </head>
@@ -261,7 +257,7 @@
     function clock(iso) {
       const at = new Date(iso);
       if (Number.isNaN(at.getTime())) return "";
-      const time = at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      const time = at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s/g, "\u00a0");
       if (at.toDateString() === new Date().toDateString()) return time;
       return `${at.toLocaleDateString([], { weekday: "short" })} ${time}`;
     }
@@ -272,7 +268,7 @@
 
     // What is wrong, in one plain line.
     function nowText(p) {
-      if (p.break_reason === "late") return `Not done by ${clock(p.deadline)}`;
+      if (p.break_reason === "late") return "Past due";
       if (p.break_reason === "evidence_failed") {
         const failed = p.evidence.filter((e, i) => p.last_check?.results?.[i]?.ok === false);
         const files = failed.filter((e) => e.kind === "file_exists").map((e) => fileName(e.path));
@@ -293,37 +289,12 @@
       return `<button type="button" class="${cls}" data-act="${act}" data-id="${esc(id)}" data-key="${act}:${esc(id)}" ${extra}>${inner}</button>`;
     }
 
-    // A row that opens to the technical details.
-    function fact(label, text, p, lines, type = "") {
-      const key = `${label}:${p.id}`;
-      const open = unfolded.has(key);
-      const row = button(
-        `fact ${type}`,
-        "unfold",
-        key,
-        `<span class="key">${label}</span><span class="grow">${type === "proof" ? '<i class="tick"></i>' : ""}${esc(text)}</span>${chevron(open)}`,
-        `aria-expanded="${open}"`,
-      );
-      return row + (open ? `<div class="more">${esc(lines.filter(Boolean).join("\n"))}</div>` : "");
-    }
-
-    function promisedLines(p) {
-      return [
-        p.expect.length > 80 ? p.expect : "",
-        `${p.to}, for ${p.from}`,
-        `Due ${clock(p.deadline)}`,
-        ...p.evidence.map((e) => `Proof: ${e.kind === "file_exists" ? `the file ${e.path}` : e.cmd}\nin ${e.cwd}`),
-        p.human_note ? `Your note: ${p.human_note}` : "",
-        p.id,
-      ];
-    }
-
-    function actions(p) {
+    function actions(p, open) {
       const off = busy ? "disabled" : "";
       const act = (name, label, cls = "") => button(`act ${cls}`, name, p.id, label, off);
       if (needsAnswer(p)) {
         return `<div class="answer"><input type="text" data-id="${esc(p.id)}" data-key="answer:${esc(p.id)}" placeholder="Type a short answer" aria-label="Your answer" />${act("answer", "Send", "solid")}</div>
-          <div class="actions">${act("cancel", "Cancel")}</div>`;
+          ${open ? `<div class="actions">${act("cancel", "Cancel")}</div>` : ""}`;
       }
       const late = p.break_reason === "late";
       const check = act("check", "Check again", late ? "" : "go");
@@ -338,57 +309,34 @@
       ];
     }
 
-    function elapsed(ms) {
-      const minutes = Math.floor(Math.abs(ms) / 60000);
-      if (minutes < 1) return "<1 min";
-      if (minutes < 60) return minutes + " min";
-      if (minutes < 1440) return Math.floor(minutes / 60) + "h " + minutes % 60 + "m";
-      return Math.floor(minutes / 1440) + "d " + Math.floor(minutes / 60) % 24 + "h";
-    }
-
-    function relative(iso, past) {
-      const ms = Date.parse(iso) - Date.now();
-      if (past) return ms > -60000 ? "Just now" : elapsed(ms) + " ago";
-      return elapsed(ms) + (ms > 0 ? " left" : " late");
-    }
-
-    function timer(iso, past = false) {
-      return `<span data-at="${esc(iso)}" data-past="${past}">${esc(relative(iso, past))}</span>`;
-    }
-
-    // Update time in place so typing and assistive navigation are uninterrupted.
-    setInterval(() => {
-      for (const el of app.querySelectorAll("[data-at]")) {
-        const text = relative(el.dataset.at, el.dataset.past === "true");
-        if (el.textContent !== text) el.textContent = text;
-      }
-    }, 10000);
-
     function handoff(p) {
-      const kept = p.state === "kept";
+      const key = `details:${p.id}`;
+      const open = unfolded.has(key);
       const broken = p.state === "broken";
-      const time = kept ? `Kept at ${esc(clock(p.closed_at || p.updated_at))}`
-        : `Due ${esc(clock(p.deadline))} · ${timer(p.deadline)}`;
-      const title = broken ? p.question || "Resume or cancel?" : p.expect;
-      const head = `
-        <div class="meta"><span><strong>${esc(p.to)}</strong> for ${esc(p.from)}</span><time>${time}</time></div>
-        <h1>${esc(title)}</h1>`;
-      if (kept) {
-        return head + fact("Proof", p.evidence.map(proofLabel).join("\n"), p, proofDetails(p), "proof");
+      const report = broken ? p.question || "Resume or cancel?"
+        : p.state === "kept" ? "" : p.activity?.text || (p.human_note ? "Reply sent" : "");
+      const row = button(`fact ${p.state}`, "unfold", key, `
+        ${mark(p, "row")}
+        <span class="grow">
+          <span class="title">${esc(p.expect)}</span>
+          ${report && report !== p.expect ? `<span class="report">${esc(report)}</span>` : ""}
+        </span>
+        <span class="status">${status(p)}</span><span class="sr">Details</span>`, `aria-expanded="${open}"`);
+      let details = "";
+      if (open) {
+        const lines = [
+          `${p.to} for ${p.from}`,
+          p.activity && `Reported at ${clock(p.activity.at)}`,
+          p.human_note && `Your reply: ${p.human_note}`,
+          broken && nowText(p),
+          ...p.evidence.map(e => `${e.kind === "file_exists" ? e.path : e.cmd} in ${e.cwd}`),
+          ...(p.state === "kept" ? proofDetails(p) : (p.last_check?.results || []).map(r => r.summary)),
+          p.attempts && `Checks: ${p.attempts}`,
+          p.id,
+        ];
+        details = `<div class="more">${esc(lines.filter(Boolean).join("\n"))}</div>`;
       }
-      if (!broken) {
-        const targets = p.evidence.map((e) => e.kind === "file_exists" ? fileName(e.path) : e.cmd);
-        const report = p.activity ? `<div class="fact activity"><span class="key">Update</span>
-          <span class="grow accent">${esc(p.activity.text)}<small>${timer(p.activity.at, true)}</small></span></div>`
-          : p.human_note ? `<div class="fact"><span class="key">Your reply</span><span class="grow">${esc(p.human_note)}</span></div>` : "";
-        return head + report + fact("Awaiting", targets.join("\n"), p, promisedLines(p));
-      }
-      const now = nowText(p);
-      const checked = p.break_reason === "evidence_failed" && p.last_check
-        ? [...p.last_check.results.map((r) => r.summary), `Checked ${p.attempts} ${p.attempts === 1 ? "time" : "times"}`]
-        : [p.break_detail];
-      return head + fact("Promised", p.expect, p, promisedLines(p))
-        + (now ? fact("Now", now, p, checked, "now") : "") + actions(p);
+      return row + details + (broken ? actions(p, open) : "");
     }
 
     function keptRows(items) {
@@ -397,7 +345,7 @@
         const open = unfolded.has(key);
         const row = button("entry", "unfold", key, `
           <span class="grow">
-            <span><i class="tick accent"></i>${esc(p.expect)}</span>
+            <span><i class="tick"></i>${esc(p.expect)}</span>
             <span class="small">${esc(p.to)} · ${esc(p.evidence.map(proofLabel).join(" · "))}</span>
           </span>
           <time>${esc(clock(p.closed_at || p.updated_at))}</time>${chevron(open)}`,
@@ -407,101 +355,140 @@
       }).join("");
     }
 
-    // Each worker gets a repeatable knot of fine loops around a pair of lights.
-    function mark(name) {
+    // A stable portrait for each worker. All geometry is in a 100-unit circle.
+    const portraits = [
+      ["rabbit", "#fff5ff", "#d4adff", "#7240ba"],
+      ["penguin", "#88fffa", "#32bbca", "#103e65"],
+      ["bear", "#ffe0af", "#c58962", "#672e2c"],
+      ["chick", "#fffcb0", "#ffcd38", "#ef7712"],
+      ["cat", "#f5fbff", "#98baff", "#3b4092"],
+      ["panda", "#ffffff", "#dde2ec", "#5b607e"],
+      ["axolotl", "#fff0ef", "#ff95b7", "#b32968"],
+      ["fox", "#ffdf8b", "#ff9142", "#b12f15"],
+    ];
+    const together = (shape) => shape + `<g transform="translate(100 0) scale(-1 1)">${shape}</g>`;
+
+    function mark(p, index) {
       let seed = 2166136261;
-      for (const char of name) seed = Math.imul(seed ^ char.codePointAt(0), 16777619) >>> 0;
-      const color = ["#ff9967", "#ffcd7a", "#ff8e82", "#ffbe91"][(seed >>> 16) % 4];
-      const style = (seed >>> 15) % 4;
-      const petals = 4 + (seed >>> 5) % 5;
-      const tilt = (seed >>> 12) % 55 - 27;
-      let thread = "";
-      function loop(d, angle, layer) {
-        thread += `<path transform="rotate(${angle})" d="${d}"
-          stroke="${layer === 0 ? "#ffe3bb" : color}" opacity="${1-layer*.105}"/>`;
+      for (const char of p.to) seed = Math.imul(seed ^ char.codePointAt(0), 16777619) >>> 0;
+      const [animal, light, mid, shade] = portraits[(seed >>> 16) % portraits.length];
+      const coat = `url(#fur${index})`;
+      const dark = "#21192e";
+      let ears = "", mask = "";
+      switch (animal) {
+        case "rabbit":
+          ears = together(`<g transform="rotate(-14 32 31)"><ellipse cx="32" cy="31" rx="13" ry="29" fill="${coat}"/>
+            <ellipse cx="32" cy="31" rx="6" ry="20" fill="#ee90be"/></g>`);
+          break;
+        case "fox":
+        case "cat":
+          ears = together(`<path fill="${coat}" d="M13 51 Q5 6 18 11 Q37 18 42 32Z"/>
+            <path fill="#be4755" d="M19 42 Q14 16 21 21 L34 33Z"/>`);
+          mask = animal === "fox"
+            ? '<path fill="#fff1d5" d="M10 58 Q27 56 50 72 Q73 56 90 58 C88 98 12 98 10 58"/>'
+            : together('<path stroke="#303b80" stroke-width="4" stroke-linecap="round" d="M16 60l7 2m-4 7 5-1"/>');
+          break;
+        case "panda":
+        case "bear":
+          ears = together(`<circle cx="23" cy="29" r="16" fill="${animal === "panda" ? dark : coat}"/>
+            <circle cx="23" cy="30" r="9" fill="${animal === "panda" ? "#514960" : shade}"/>`);
+          if (animal === "panda") mask = together('<ellipse cx="32" cy="55" rx="13" ry="16" fill="#514960"/>');
+          break;
+        case "penguin":
+          mask = '<path fill="#fff9e7" d="M50 47 C20 15 0 80 39 87 C101 99 76 18 50 47"/>';
+          break;
+        case "chick":
+          ears = `<path fill="${coat}" d="M49 32 C11 10 50 -1 50 21 C66 -4 80 24 49 32"/>`;
+          break;
+        case "axolotl":
+          ears = together('<path stroke="#ff4482" stroke-width="10" stroke-linecap="round" d="M21 52L13 27M21 53L6 43M20 54L6 62"/>');
       }
-      for (let j = 0; j < 6; j++) {
-        const r = 30 - j * 1.6;
-        if (style === 0) {
-          // A pinwheel.
-          for (let i = 0; i < petals; i++) {
-            loop(`M-9 -8 Q-22 -22 0 ${-r} Q-6 -20 9 -8`, tilt + i * 360 / petals + j * 3, j);
-          }
-        } else if (style === 1) {
-          // Intersecting orbits.
-          const w = 14 - j;
-          const rings = 2 + seed % 3;
-          for (let i = 0; i < rings; i++) {
-            loop(`M0 ${-r}a${w} ${r} 0 1 0 .01 0Z`, tilt + i * 180 / rings + j * 2, j);
-          }
-        } else if (style === 2) {
-          // Rounded petals.
-          const w = 12 - j;
-          for (let i = 0; i < petals; i++) {
-            loop(`M-6 -9 C${-w} ${-r-6} ${w} ${-r-6} 6 -9`, tilt + i * 360 / petals, j);
-          }
-        } else {
-          // Long rays with smaller points between.
-          const rays = 6 + 2 * (seed % 3);
-          for (let i = 0; i < rays; i++) {
-            loop(`M-7 -10 Q-2 -14 0 ${-r + (i%2)*8} Q2 -14 7 -10`, tilt + i * 360 / rays, j);
-          }
-        }
-      }
-      return `<span class="gem" aria-hidden="true"><svg viewBox="-32 -32 64 64" fill="none">
-        <g stroke-width=".95" style="filter:drop-shadow(0 0 2px ${color}88)">${thread}</g>
-        <circle r="12" fill="#120e0e" stroke="${color}" stroke-width="1"/>
-        <path d="M-4 -2v4M4 -2v4" stroke="#fff2d7" stroke-width="3" stroke-linecap="round"/>
-      </svg></span>`;
+      const bird = animal === "penguin" || animal === "chick";
+      const asking = p.state === "broken";
+      const eyes = p.state === "kept"
+        ? `<path d="M24 55q8 9 16 0" fill="none" stroke="${dark}" stroke-width="4.5" stroke-linecap="round"/>`
+        : `<ellipse cx="32" cy="54" rx="${asking ? 9 : 7}" ry="${asking ? 11 : 9}" fill="${dark}"/>
+           <circle cx="30" cy="50" r="2.8" fill="white"/><circle cx="35" cy="57" r="1.3" fill="#bdb0ff"/>`;
+      const mouth = bird ? '<path fill="#ff8526" d="M40 63Q50 54 60 63Q50 78 40 63"/>'
+        : `<ellipse cx="50" cy="68" rx="14" ry="11" fill="#fff9ec" opacity=".78"/>
+           <path d="M44 63 Q50 59 56 63 Q50 73 44 63" fill="${dark}"/>
+           <path d="${asking ? "M48 73q2 -2 4 0" : "M45 70q5 6 10 0"}" fill="none" stroke="${dark}" stroke-width="2.3" stroke-linecap="round"/>`;
+      const symbol = p.state === "kept"
+        ? '<path d="M5 12l5 5 9-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" pathLength="1"/>'
+        : asking ? '<text x="12" y="19" font-size="20" font-weight="800" text-anchor="middle">?</text>'
+        : '<circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/>';
+      return `<span class="gem" aria-hidden="true"><svg viewBox="0 0 100 100">
+        <defs>
+          <radialGradient id="fur${index}" cx=".36" cy=".2" r=".84">
+            <stop stop-color="${light}"/><stop offset=".58" stop-color="${mid}"/><stop offset=".94" stop-color="${shade}"/><stop offset="1" stop-color="${mid}"/>
+          </radialGradient>
+          <radialGradient id="sky${index}" cy=".9" r=".95">
+            <stop stop-color="${mid}"/><stop offset="1" stop-color="${shade}"/>
+          </radialGradient>
+          <linearGradient id="rim${index}" x2=".25" y2="1">
+            <stop stop-color="white" stop-opacity=".55"/><stop offset=".45" stop-color="white" stop-opacity="0"/>
+            <stop offset="1" stop-color="${light}" stop-opacity=".65"/>
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="50" fill="url(#sky${index})"/>
+        <ellipse cx="50" cy="72" rx="38" ry="24" fill="#130628" opacity=".38"/>
+        ${ears}
+        <path fill="${coat}" d="M9 59 C9 10 91 10 91 59 C91 102 9 102 9 59"/>
+        <path fill="#fff" opacity=".28" d="M22 39 Q33 23 54 24 Q30 29 22 39"/>
+        ${mask}
+        ${together('<ellipse cx="22" cy="66" rx="7" ry="4" fill="#ff6585" opacity=".55"/>')}
+        <g class="gaze">${together(eyes)}${mouth}</g>
+        <circle cx="50" cy="50" r="49" stroke="url(#rim${index})" stroke-width="2" fill="none"/>
+      </svg>${index === "row" ? "" : `<svg class="badge" viewBox="0 0 24 24">${symbol}</svg>`}</span>`;
     }
 
-    function horizon(active, current) {
-      if (!active.length) return "";
-      const nodes = active.map((p) => {
-        const broken = p.state === "broken";
+    function status(p) {
+      return p.state === "kept" ? "Done" : p.state === "broken" ? "Needs you" : "Working";
+    }
+
+    function horizon(items, current) {
+      const nodes = items.map((p, i) => {
         const label = clock(p.deadline);
-        return button(broken ? "node urgent" : "node", "pick", p.id,
-          `${mark(p.to)}<b>${esc(p.to)}</b>${esc(label)}`,
-          `aria-pressed="${current === p}" aria-label="${esc([p.to, label, p.question || p.expect].join(", "))}"`);
+        return button(`node ${p.state}`, "pick", p.id,
+          `${mark(p, i)}<time>${esc(label)}</time>`,
+          `aria-pressed="${current === p}" aria-label="${esc([p.to, status(p), "due " + label, p.expect].join(", "))}"`);
       });
-      const now = active.filter(p => Date.parse(p.deadline) <= Date.now()).length;
-      nodes.splice(now, 0, '<span class="present">Now</span>');
-      return `<nav class="queue${active.length > 3 ? " dense" : ""}" aria-label="Promises by due time">${nodes.join("")}</nav>`;
+      return `<nav class="queue${items.length > 3 ? " dense" : ""}" aria-label="Promises by due time">${nodes.join("")}</nav>`;
     }
 
     function draw() {
-      const active = state.promises
-        .filter((p) => p.state === "open" || p.state === "broken")
-        .sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline));
-      const kept = state.promises.filter((p) => p.state === "kept")
-        .sort((a, b) => Date.parse(b.closed_at) - Date.parse(a.closed_at));
       if (!loaded) return offline ? '<p class="note">Not connected. Retrying…</p>' : "";
+      const active = state.promises.filter(p => p.state === "open" || p.state === "broken")
+        .sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline));
+      const kept = state.promises.filter(p => p.state === "kept")
+        .sort((a, b) => Date.parse(b.closed_at) - Date.parse(a.closed_at));
       const pile = picked === "pile" && kept.length > 0;
-      const broken = active.filter(p => p.state === "broken");
-      const current = active.find(p => p.id === picked) || broken[0]
-        || kept.find(p => p.id === picked) || active[0] || kept[0];
+      const current = [...active, ...kept].find(p => p.id === picked)
+        || active.find(p => p.state === "broken") || active[0] || kept[0];
+      if (!current) return `<p class="note">${offline ? "Offline" : esc(note.text) || "Nothing promised yet."}</p>`;
+
+      // Keep completed peers in place while their batch is still open.
+      const start = active.reduce((at, p) => Math.min(at, Date.parse(p.created_at)), Infinity);
+      const peers = kept.filter(p => p === current || Date.parse(p.closed_at) >= start);
+      const items = [...active, ...peers].sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline));
       const count = kept.length ? button("pile", "pile", "",
-        `<i class="tick"></i>${kept.length} kept`, `aria-expanded="${pile}"`) : "";
-      const signal = broken.length ? "break" : active.length ? "track" : kept.length ? "kept" : "track";
-      const status = broken.length ? `${broken.length} need${broken.length === 1 ? "s" : ""} you`
-        : active.length ? `${active.length} open` : kept.length ? "All kept" : "Quiet";
-      const body = pile ? `<div class="history">${keptRows(kept)}</div>`
-        : current ? handoff(current) : "<h1>Nothing promised yet.</h1>";
+        `<i class="tick"></i>${kept.length}`, `aria-expanded="${pile}" aria-label="${kept.length} kept promises"`) : "";
       return `
-        <section class="card${current ? "" : " empty"}${offline ? " offline" : ""}">
-          <div class="mast">
-            <header><span class="brand">XPP</span><span class="status">${offline ? "Offline" : status}</span>${count}</header>
-            ${horizon(active, pile ? null : current)}
-            <div class="signal ${signal}" aria-hidden="true"></div>
-          </div>
-          <div class="body">${body}</div>
+        <section class="card${offline ? " offline" : ""}">
+          <div class="mast">${count}${horizon(items, pile ? null : current)}</div>
+          <div class="body">${pile ? `<div class="history">${keptRows(kept)}</div>` : handoff(current)}</div>
         </section>
+        ${offline ? '<p role="status" class="note">Offline · Reconnecting…</p>' : ""}
         ${note.text ? `<p role="status" class="note${note.bad ? " bad" : ""}">${esc(note.text)}</p>` : ""}`;
     }
 
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     function stopMotion() {
-      if (document.hidden || reduce.matches) app.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      if (document.hidden || reduce.matches) {
+        for (const animation of app.getAnimations({ subtree: true })) {
+          if (!animation.animationName) animation.cancel();
+        }
+      }
     }
     document.addEventListener("visibilitychange", stopMotion);
     reduce.addEventListener("change", stopMotion);
@@ -523,15 +510,16 @@
       }
       if (focused) {
         const target = [...app.querySelectorAll("[data-key]")].find(el => el.dataset.key === focused && !el.disabled);
-        (target || app.querySelector('[aria-pressed="true"], .pile, .node'))?.focus({ preventScroll: true });
+        const selected = app.querySelector('.node[aria-pressed="true"]');
+        (target || selected || app.querySelector(".pile, .node"))?.focus({ preventScroll: true });
       }
       const history = app.querySelector(".history");
       if (history) history.scrollTop = historyTop;
-      // One brief transition per state change. No idle loop or background work.
+      // Announce changes to the selected promise.
       if (busy || offline) return;
-      const key = JSON.stringify([app.querySelector(".node[aria-pressed=true]")?.dataset.id, app.querySelector("h1")?.textContent]);
+      const key = JSON.stringify([app.querySelector(".node[aria-pressed=true]")?.dataset.id, app.querySelector(".fact")?.textContent]);
       if (lastCard !== key) {
-        document.getElementById("announcement").textContent = app.querySelector(".body")?.innerText || "";
+        document.getElementById("announcement").textContent = app.querySelector(".fact")?.innerText || (picked === "pile" ? "Kept promises" : "");
       }
       if (lastCard && lastCard !== key && !reduce.matches && !document.hidden) {
         app.querySelector(".body")?.animate(
@@ -546,10 +534,31 @@
       lastCard = key;
     }
 
+    // Run only on receipt of proof, never on selection or initial load.
+    function finish(node) {
+      const gem = node.querySelector(".gem");
+      gem.insertAdjacentHTML("beforeend", `<svg class="thread" viewBox="0 0 100 100">
+        <path d="M-16 50 C-4 50 -1 -6 50 -6 A56 56 0 1 1 -6 50 A56 56 0 1 1 91 88 C67 113 55 61 91 71 C117 79 82 108 76 84 L82 90 94 77"
+          fill="none" stroke="#c6ffe6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+      </svg>`);
+      const thread = gem.querySelector(".thread");
+      const stroke = thread.firstElementChild.animate([
+        { strokeDasharray: "0 1", strokeDashoffset: 0 },
+        { strokeDasharray: ".36 1", strokeDashoffset: "-.43", offset: .44 },
+        { strokeDasharray: ".042 1", strokeDashoffset: "-.958", offset: .76 },
+        { strokeDasharray: ".042 1", strokeDashoffset: "-.958", opacity: 0 },
+      ], { duration: 960, easing: "ease-in-out" });
+      stroke.onfinish = stroke.oncancel = () => thread.remove();
+      gem.querySelector(".badge").animate([
+        { transform: "scale(0)" }, { transform: "scale(1.35)" }, { transform: "none" },
+      ], { delay: 560, duration: 340, fill: "backwards" });
+    }
+
     function take(snapshot) {
-      const selected = app.querySelector('[aria-pressed="true"]')?.dataset.id;
+      const selected = app.querySelector('.node[aria-pressed="true"]')?.dataset.id;
+      const finished = snapshot.promises.filter(p => p.state === "kept" && ["open", "broken"].includes(seen.get(p.id)));
       const incoming = snapshot.promises.find(p => p.state === "broken" && seen.get(p.id) !== "broken");
-      const resumed = snapshot.promises.some(p => p.id === selected && seen.get(p.id) === "broken" && p.state !== "broken");
+      const resumed = snapshot.promises.some(p => p.id === selected && seen.get(p.id) === "broken" && p.state === "open");
       if (snapshot.promises.some(p => p.state === "open" && !seen.has(p.id))
         && state.promises.some(p => p.id === picked && p.state === "kept")) picked = null;
       for (const p of snapshot.promises) {
@@ -559,11 +568,16 @@
         }
         seen.set(p.id, p.state);
       }
-      if (resumed) picked = snapshot.promises.find(p => p.state === "broken")?.id || picked;
+      if (resumed) picked = snapshot.promises.find(p => p.state === "broken")?.id || selected;
       if (loaded && incoming && !app.querySelector("input")?.value) picked = incoming.id;
       state = snapshot;
       loaded = true;
       render();
+      if (finished.length && !reduce.matches && !document.hidden) {
+        for (const node of app.querySelectorAll(".node.kept")) {
+          if (finished.some(p => p.id === node.dataset.id)) finish(node);
+        }
+      }
       for (const p of snapshot.promises) if (p.state !== "broken") drafts.delete(p.id);
     }
 
