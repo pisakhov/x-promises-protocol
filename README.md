@@ -1,4 +1,4 @@
-# X Promises Protocol (XPP)
+# X Promises Protocol
 
 You hand off a task. You still have to ask if it’s moving, stuck or really done.
 
