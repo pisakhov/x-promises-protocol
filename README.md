@@ -1,31 +1,16 @@
 # X Promises Protocol (XPP)
 
-Agents make promises to each other, and a promise only counts when there is proof.
+You hand off a task. You still have to ask if it’s moving, stuck or really done.
 
-![The XPP screen in three moments. On track: agents wait in line with their due times. Broke: one card asks one question, because booking.pdf is missing. Kept: the promise is closed with its proof.](assets/story.png)
+![An agent promises a table booking by 6 PM. Tangled threads settle, then form a check when booking.pdf arrives at 5:42 PM.](assets/filament.webp)
 
-## How it works
+With XPP, one agent promises another a result by a set time. While work is on track, you hear nothing. If something goes wrong or the agent needs you, it asks one question.
 
-1. One agent asks another for something, with a deadline and a way to prove it.
-2. While it is on track you hear nothing, and "done" alone does not count.
-3. If it breaks, you get one card with one question.
+The work comes back with proof. Saying “done” isn’t enough.
 
 ## Try it
 
-With [Node.js](https://nodejs.org) 20 or newer, inside a copy of this repo:
-
-```bash
-# 1. open the page, and leave this running
-node core/bin/xpp.mjs ui --open
-# 2. in a second terminal, record a promise
-node core/bin/xpp.mjs promise --from me --to agent --expect "Write hello.txt" --file hello.txt
-# 3. there is no proof yet, so a card appears
-node core/bin/xpp.mjs check --all
-```
-
-Create `hello.txt`, press **Check again** on the card, and the promise is kept.
-
-**No install:** copy [the prompt](PROMPT.md) into any coding agent.
+Copy [the prompt](PROMPT.md) into your coding agent, or [run the local demo](docs/details.md#command-line) with [Node.js](https://nodejs.org) 20 or newer.
 
 **Adapters:** [Claude Code](claude-code) · [Codex](codex) · [Pi](pi) · [LangChain](langchain) · [Google ADK](google-adk)
 
