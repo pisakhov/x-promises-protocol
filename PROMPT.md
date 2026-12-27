@@ -35,7 +35,7 @@ Rules:
 - A promise breaks for exactly four reasons. Set break_reason and ask one question:
     late             past the deadline      "Missed its deadline. Give it more time, or cancel?"
     evidence_failed  a check fails at finish (a hook may allow one retry first, see Part 2)
-                                            "Evidence failed. Re-check, give more time, or cancel?"
+                                            "No proof yet. Check again, give it more time, or cancel?"
     stuck            worker cannot proceed  "Worker is stuck. Send guidance to resume, or cancel?"
     question         worker needs a choice  the worker's own single question
 - The person sees one card for a break: what was promised, what broke, that one question.

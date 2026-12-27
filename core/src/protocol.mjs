@@ -43,7 +43,7 @@ function defaultQuestion(reason, detail) {
     case "late":
       return "Missed its deadline. Give it more time, or cancel?";
     case "evidence_failed":
-      return "Evidence failed. Re-check, give more time, or cancel?";
+      return "No proof yet. Check again, give it more time, or cancel?";
     case "stuck":
       return detail
         ? `Worker is stuck (${detail}). Send guidance to resume, or cancel?`

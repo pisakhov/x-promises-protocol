@@ -12,7 +12,7 @@
       --surface-subtle: #f0eee8;
       --ink: #171715;
       --ink-secondary: #5e5d56;
-      --ink-muted: #8a8880;
+      --ink-muted: #727068;
       --border: rgba(23, 23, 21, 0.09);
       --border-strong: rgba(23, 23, 21, 0.16);
       --ok: #1e7a4c;
@@ -22,7 +22,7 @@
       --danger: #b91c1c;
       --accent: #171715;
       --accent-ink: #ffffff;
-      --shadow: 0 1px 2px rgba(23, 23, 21, 0.04), 0 10px 30px rgba(23, 23, 21, 0.05);
+      --shadow: 0 1px 3px rgba(23, 23, 21, 0.07);
       --radius: 16px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
       --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
@@ -35,7 +35,7 @@
         --surface-subtle: #232320;
         --ink: #efefeb;
         --ink-secondary: #a4a39b;
-        --ink-muted: #72716a;
+        --ink-muted: #908f87;
         --border: rgba(255, 255, 255, 0.08);
         --border-strong: rgba(255, 255, 255, 0.16);
         --ok: #4ade80;
@@ -45,7 +45,7 @@
         --danger: #f87171;
         --accent: #efefeb;
         --accent-ink: #111110;
-        --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35);
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
       }
     }
 
@@ -55,7 +55,7 @@
       --surface-subtle: #232320;
       --ink: #efefeb;
       --ink-secondary: #a4a39b;
-      --ink-muted: #72716a;
+      --ink-muted: #908f87;
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
       --ok: #4ade80;
@@ -65,7 +65,7 @@
       --danger: #f87171;
       --accent: #efefeb;
       --accent-ink: #111110;
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     }
 
     * {
@@ -187,7 +187,7 @@
 
     .calm-sub {
       margin: 0;
-      font-size: 14px;
+      font-size: 16px;
       color: var(--ink-secondary);
     }
 
@@ -204,7 +204,7 @@
       gap: 12px;
       padding: 13px 2px;
       border-bottom: 1px solid var(--border);
-      font-size: 13.5px;
+      font-size: 15px;
     }
 
     .quiet-main {
@@ -215,20 +215,17 @@
     .quiet-expect {
       color: var(--ink);
       font-weight: 500;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
     }
 
     .quiet-who {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--ink-muted);
       margin-top: 2px;
     }
 
     .quiet-due {
-      font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 13px;
       color: var(--ink-muted);
       white-space: nowrap;
     }
@@ -242,12 +239,17 @@
       padding: 24px;
     }
 
+    .card + .card,
+    .quiet-list + .card {
+      margin-top: 14px;
+    }
+
     .card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
 
@@ -255,54 +257,68 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 600;
       background: var(--warn-soft);
       color: var(--warn);
     }
 
-    .pill-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: currentColor;
+    .pill.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
     }
 
     .meta {
-      font-size: 12.5px;
+      font-size: 14px;
       color: var(--ink-muted);
-      font-family: var(--font-mono);
     }
 
     .expect {
-      margin: 0 0 10px;
-      font-size: 19px;
+      margin: 0 0 8px;
+      font-size: 21px;
       font-weight: 600;
       letter-spacing: -0.02em;
       line-height: 1.3;
       color: var(--ink);
+      overflow-wrap: anywhere;
     }
 
-    .detail {
-      margin: 0 0 18px;
+    .proof {
+      margin: 0 0 14px;
+      font-size: 16px;
+      color: var(--ink-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    .question {
+      margin: 0 0 16px;
+      font-size: 16px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .details {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .details summary {
+      cursor: pointer;
+    }
+
+    .details pre {
+      margin: 8px 0 0;
       padding: 10px 12px;
       border-radius: 10px;
       background: var(--surface-subtle);
       font-family: var(--font-mono);
       font-size: 12px;
       color: var(--ink-secondary);
-      overflow-x: auto;
       white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .question {
-      margin: 0 0 18px;
-      font-size: 15px;
-      color: var(--ink);
-      font-weight: 500;
+      overflow-wrap: anywhere;
     }
 
     .answer-row {
@@ -341,10 +357,10 @@
       background: transparent;
       color: var(--ink);
       border-radius: 10px;
-      min-height: 42px;
+      min-height: 44px;
       padding: 0 16px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 500;
       cursor: pointer;
       transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
@@ -434,19 +450,15 @@
         padding: 16px 16px 36px;
       }
       .card {
-        padding: 20px 18px;
+        padding: 18px 16px;
       }
-      .expect {
-        font-size: 17px;
+      .actions .btn {
+        flex: 1 1 auto;
+        padding: 0 10px;
       }
-      .actions {
-        flex-direction: column;
-      }
-      .btn {
-        width: 100%;
-      }
-      .btn-ghost {
-        margin-left: 0;
+      .actions .btn-ghost {
+        flex: 1 1 100%;
+        min-height: 32px;
       }
     }
   </style>
@@ -471,6 +483,7 @@
     let brokenIndex = 0;
     let busy = false;
     let toast = "";
+    const openDetails = new Set();
 
     // Theme support (respects ?theme=dark|light query param, localStorage, or prefers-color-scheme)
     (function initTheme() {
@@ -512,22 +525,86 @@
     function formatReason(reason) {
       switch (reason) {
         case "late": return "Late";
-        case "evidence_failed": return "Evidence failed";
+        case "evidence_failed": return "Not proven";
         case "stuck": return "Stuck";
-        case "question": return "Question";
-        default: return "Needs attention";
+        case "question": return "Has a question";
+        default: return "Needs you";
       }
     }
 
+    function span(ms) {
+      const sec = Math.round(Math.abs(ms) / 1000);
+      if (sec < 60) return `${sec}s`;
+      if (sec < 3600) return `${Math.round(sec / 60)}m`;
+      if (sec < 86400) return `${Math.round(sec / 3600)}h`;
+      return `${Math.round(sec / 86400)}d`;
+    }
+
     function formatRelative(iso, nowMs) {
-      const diffSec = Math.round((Date.parse(iso) - nowMs) / 1000);
-      const abs = Math.abs(diffSec);
-      const val = abs < 60
-        ? `${abs}s`
-        : abs < 3600
-          ? `${Math.round(abs / 60)}m`
-          : `${Math.round(abs / 3600)}h`;
-      return diffSec >= 0 ? `in ${val}` : `${val} overdue`;
+      const diff = Date.parse(iso) - nowMs;
+      return diff >= 0 ? `in ${span(diff)}` : `${span(diff)} overdue`;
+    }
+
+    function formatAgo(iso, nowMs) {
+      const diff = nowMs - Date.parse(iso);
+      return diff < 60000 ? "just now" : `${span(diff)} ago`;
+    }
+
+    function fileName(path) {
+      return String(path).split(/[\\/]/).filter(Boolean).pop() || String(path);
+    }
+
+    // The proof in plain words. Commands and paths stay under "Details".
+    function proofText(p) {
+      const items = p.evidence.map((e, i) => ({ e, ok: p.last_check?.results?.[i]?.ok }));
+      const kept = p.state === "kept";
+      if (!kept && (p.break_reason !== "evidence_failed" || !p.last_check)) return "";
+      const shown = items.filter((x) => (kept ? true : x.ok === false));
+      const files = shown.filter((x) => x.e.kind === "file_exists").map((x) => fileName(x.e.path));
+      const checks = shown.length - files.length;
+      const parts = [];
+      if (files.length) parts.push(kept ? `${files.join(", ")} is there` : `Missing ${files.join(", ")}`);
+      if (checks) {
+        const noun = checks === 1 ? "the check" : `${checks} checks`;
+        parts.push(kept ? `${noun} passed` : `${noun} did not pass`);
+      }
+      const text = parts.join(" · ");
+      if (!text) return "";
+      return kept ? `Proof: ${text}` : text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function detailsBlock(p) {
+      const lines = [`id: ${p.id}`, `due: ${p.deadline}`, `checks run: ${p.attempts}`];
+      for (const e of p.evidence) {
+        lines.push(e.kind === "file_exists" ? `file: ${e.path}` : `command: ${e.cmd}`);
+        lines.push(`  in: ${e.cwd}`);
+      }
+      for (const r of p.last_check?.results || []) lines.push(r.summary);
+      if (p.break_detail && !p.last_check) lines.push(p.break_detail);
+      return `
+        <details class="details" data-id="${esc(p.id)}" ${openDetails.has(p.id) ? "open" : ""}>
+          <summary>Details</summary>
+          <pre>${esc(lines.join("\n"))}</pre>
+        </details>
+      `;
+    }
+
+    function who(p) {
+      return `${esc(p.from)} → ${esc(p.to)}`;
+    }
+
+    function keptCard(p, nowMs) {
+      return `
+        <article class="card">
+          <div class="card-top">
+            <span class="pill ok">✓ Kept</span>
+            <span class="meta">${who(p)} · ${esc(formatAgo(p.closed_at || p.updated_at, nowMs))}</span>
+          </div>
+          <h1 class="expect">${esc(p.expect)}</h1>
+          <p class="proof">${esc(proofText(p))}</p>
+          ${detailsBlock(p)}
+        </article>
+      `;
     }
 
     async function postAction(id, action, body = {}) {
@@ -545,9 +622,9 @@
         if (!res.ok) {
           toast = data.error || "Action failed.";
         } else if (action === "check") {
-          toast = data.ok ? "Evidence passed. Promise kept." : "Evidence still failing.";
+          toast = data.ok ? "Proof found. Promise kept." : "Still no proof.";
         } else if (action === "extend") {
-          toast = "Extended by 10 min.";
+          toast = "10 more minutes.";
         } else if (action === "answer") {
           toast = "Sent. Back on track.";
         } else if (action === "cancel") {
@@ -563,25 +640,57 @@
     }
 
     function render() {
+      const typed = document.getElementById("answerInput");
+      const draft = typed && { id: typed.dataset.id, value: typed.value, focused: document.activeElement === typed };
+      draw();
+      const input = document.getElementById("answerInput");
+      if (input && draft && input.dataset.id === draft.id) {
+        input.value = draft.value;
+        if (draft.focused) input.focus();
+      }
+      for (const d of app.querySelectorAll("details[data-id]")) {
+        d.addEventListener("toggle", () => {
+          if (d.open) openDetails.add(d.dataset.id);
+          else openDetails.delete(d.dataset.id);
+        });
+      }
+    }
+
+    function draw() {
       const broken = state.promises.filter((p) => p.state === "broken");
       const open = state.promises.filter((p) => p.state === "open");
-      const keptCount = state.counts.kept || 0;
+      const kept = state.promises
+        .filter((p) => p.state === "kept")
+        .sort((a, b) => Date.parse(b.closed_at) - Date.parse(a.closed_at));
+      const keptCount = kept.length;
       const nowMs = state.now || Date.now();
 
       brandDot.classList.toggle("broken", broken.length > 0);
 
       if (broken.length === 0) {
+        const toastLine = toast ? `<div class="toast">${esc(toast)}</div>` : "";
+
+        // Nothing in flight: show the last promise that was kept, with its proof
+        if (open.length === 0 && keptCount > 0) {
+          app.innerHTML = `
+            ${keptCard(kept[0], nowMs)}
+            ${keptCount > 1 ? `<div class="foot-summary">${keptCount - 1} more kept</div>` : ""}
+            ${toastLine}
+          `;
+          return;
+        }
+
         const title = open.length > 0 ? "All on track" : "Quiet";
         const parts = [];
-        if (open.length > 0) parts.push(`${open.length} open`);
+        if (open.length > 0) parts.push(`${open.length} in progress`);
         if (keptCount > 0) parts.push(`${keptCount} kept`);
-        const subtitle = parts.length > 0 ? parts.join(" · ") : "No active promises.";
+        const subtitle = parts.length > 0 ? parts.join(" · ") : "Nothing promised yet.";
 
         const rows = open.slice(0, 5).map((p) => `
           <div class="quiet-row">
             <div class="quiet-main">
               <div class="quiet-expect">${esc(p.expect)}</div>
-              <div class="quiet-who">${esc(p.from)} → ${esc(p.to)}</div>
+              <div class="quiet-who">${who(p)}</div>
             </div>
             <div class="quiet-due">${esc(formatRelative(p.deadline, nowMs))}</div>
           </div>
@@ -593,8 +702,9 @@
             <h1>${title}</h1>
             <p class="calm-sub">${esc(subtitle)}</p>
             ${rows ? `<div class="quiet-list">${rows}</div>` : ""}
-            ${toast ? `<div class="toast">${esc(toast)}</div>` : ""}
           </section>
+          ${kept.slice(0, 2).map((p) => keptCard(p, nowMs)).join("")}
+          ${toastLine}
         `;
         return;
       }
@@ -603,21 +713,23 @@
       if (brokenIndex < 0) brokenIndex = 0;
       const p = broken[brokenIndex];
       const needsInput = p.break_reason === "stuck" || p.break_reason === "question";
+      const proof = p.break_reason === "late" ? `Was due ${formatAgo(p.deadline, nowMs)}` : proofText(p);
+      const note = p.break_reason === "stuck" && !p.question.includes(p.break_detail) ? p.break_detail : "";
 
       const actionButtons = needsInput
         ? `
             <div class="answer-row">
-              <input id="answerInput" class="answer-input" type="text" placeholder="Type a short answer or instruction..." />
+              <input id="answerInput" data-id="${esc(p.id)}" class="answer-input" type="text" placeholder="Type a short answer" />
             </div>
             <div class="actions">
-              <button id="sendBtn" class="btn btn-primary" type="button" ${busy ? "disabled" : ""}>Send &amp; resume</button>
+              <button id="sendBtn" class="btn btn-primary" type="button" ${busy ? "disabled" : ""}>Send</button>
               <button id="cancelBtn" class="btn btn-ghost" type="button" ${busy ? "disabled" : ""}>Cancel</button>
             </div>
           `
         : p.break_reason === "evidence_failed"
           ? `
             <div class="actions">
-              <button id="recheckBtn" class="btn btn-primary" type="button" ${busy ? "disabled" : ""}>Re-check</button>
+              <button id="recheckBtn" class="btn btn-primary" type="button" ${busy ? "disabled" : ""}>Check again</button>
               <button id="extendBtn" class="btn" type="button" ${busy ? "disabled" : ""}>+10 min</button>
               <button id="cancelBtn" class="btn btn-ghost" type="button" ${busy ? "disabled" : ""}>Cancel</button>
             </div>
@@ -625,25 +737,26 @@
           : `
             <div class="actions">
               <button id="extendBtn" class="btn btn-primary" type="button" ${busy ? "disabled" : ""}>+10 min</button>
-              <button id="recheckBtn" class="btn" type="button" ${busy ? "disabled" : ""}>Check now</button>
+              <button id="recheckBtn" class="btn" type="button" ${busy ? "disabled" : ""}>Check again</button>
               <button id="cancelBtn" class="btn btn-ghost" type="button" ${busy ? "disabled" : ""}>Cancel</button>
             </div>
           `;
 
       const footParts = [];
-      if (open.length > 0) footParts.push(`${open.length} on track`);
+      if (open.length > 0) footParts.push(`${open.length} in progress`);
       if (keptCount > 0) footParts.push(`${keptCount} kept`);
 
       app.innerHTML = `
         <article class="card">
           <div class="card-top">
-            <span class="pill"><span class="pill-dot"></span>${esc(formatReason(p.break_reason))}</span>
-            <span class="meta">${esc(p.from)} → ${esc(p.to)} · ${esc(p.id)}</span>
+            <span class="pill">${esc(formatReason(p.break_reason))}</span>
+            <span class="meta">${who(p)}</span>
           </div>
           <h1 class="expect">${esc(p.expect)}</h1>
-          ${p.break_detail ? `<pre class="detail">${esc(p.break_detail)}</pre>` : ""}
+          ${proof || note ? `<p class="proof">${esc(proof || note)}</p>` : ""}
           <p class="question">${esc(p.question || "How would you like to proceed?")}</p>
           ${actionButtons}
+          ${detailsBlock(p)}
         </article>
         ${broken.length > 1 ? `
           <div class="pager">
