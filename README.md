@@ -45,12 +45,12 @@ Each folder contains a thin adapter, install steps, and a runnable end-to-end ch
 | Integration | Hook / Extension | Refuses "done" when evidence fails? | What was tested |
 | --- | --- | --- | --- |
 | [`claude-code/`](./claude-code) | `SessionStart`, `SubagentStart`, `SubagentStop`, `Stop` | Yes (exit code `2` + `stderr` on first failure; breaks for UI card on retry) | **Real Claude Code 2.1.358**, print mode, Haiku: refused then kept, broken after one retry, subagent handoff ([details](./claude-code#tested-in-real-claude-code)). Also simulated (`node --test claude-code/test.mjs`) |
-| [`codex/`](./codex) | `SessionStart`, `SubagentStart`, `SubagentStop`, `Stop` | Yes, via continuation (`{"decision":"block","reason":"..."}` sends a continuation prompt; breaks on retry) | Simulated hook stdin/stdout (`node --test codex/test.mjs`) |
+| [`codex/`](./codex) | `SessionStart`, `SubagentStart`, `SubagentStop`, `Stop` | Yes, via continuation (`{"decision":"block","reason":"..."}` sends a continuation prompt; breaks on retry) | **Real Codex CLI 0.179.0**, `codex exec`, `gpt-6-luna`: refused then kept, broken after one retry, subagent handoff ([details](./codex#tested-in-real-codex)). Also simulated (`node --test codex/test.mjs`) |
 | [`pi/`](./pi) | `ExtensionAPI` (`session_start`, `agent_before_settle`, `/xpp`) | Yes (`agent_before_settle` returns `continue: true` on first failure; breaks + notifies on retry) | Simulated `ExtensionAPI` harness (`node --test pi/test.mjs`) |
 | [`langchain/`](./langchain) | `AgentMiddleware` (`wrap_tool_call`, `after_model`) | Yes (`after_model` returns `jump_to: "model"` until `max_retries`, then breaks for UI card) | Simulated + real `langchain` `create_agent` with a fake chat model (`python3 langchain/test_middleware.py`) |
 | [`google-adk/`](./google-adk) | `before_agent_callback`, `after_model_callback`, `after_agent_callback`, `before_tool_callback` | Partial: standalone `LlmAgent` replaces the reply and breaks the promise; retry loops require `LoopAgent` (`loop_mode=True`) | Simulated + real `google-adk` `LlmAgent` & `LoopAgent` with a fake `BaseLlm` (`python3 google-adk/test_callbacks.py`) |
 
-The only real model calls were the Claude Code runs. Every other test is simulated or uses a fake model.
+Only the Claude Code and Codex folders were run against real models. Every other test is simulated or uses a fake model.
 
 ## Core & tests
 
