@@ -101,7 +101,9 @@
     .track { background-image: url("data:image/webp;base64,@@track.webp@@"); }
     .break { background-image: url("data:image/webp;base64,@@break.webp@@"); }
     .kept { background-image: url("data:image/webp;base64,@@kept.webp@@"); }
-    .empty .signal { opacity: .38; }
+    .empty .signal, .offline .signal { opacity: .38; }
+    .offline .status { color: #c0bcbc; }
+    .offline .status::before { box-shadow: none; }
     .body { padding: 16px var(--pad) var(--pad); }
     :root[data-theme="light"] .body { padding-top: var(--pad); }
     .meta, .small, .note, .more { font-size: 14px; color: var(--muted); }
@@ -191,6 +193,7 @@
 
     let state = { promises: [] };
     let loaded = false;
+    let offline = false;
     let busy = false;
     let picked = null; // a promise id, or "pile"
     let note = { text: "", bad: false };
@@ -345,7 +348,7 @@
         .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
       const kept = state.promises.filter((p) => p.state === "kept")
         .sort((a, b) => Date.parse(b.closed_at) - Date.parse(a.closed_at));
-      if (!loaded) return "";
+      if (!loaded) return offline ? '<p class="note">Not connected. Retrying…</p>' : "";
       const pile = picked === "pile" && kept.length && active.length + kept.length > 1;
       const current = active.find((p) => p.id === picked)
         || active.find((p) => p.state === "broken") || active[0] || kept[0];
@@ -368,9 +371,9 @@
       }
       const proven = active.length && !pile ? kept.filter((p) => fresh.has(p.id)).slice(0, 3) : [];
       return `
-        <section class="card${current ? "" : " empty"}">
+        <section class="card${current ? "" : " empty"}${offline ? " offline" : ""}">
           <div class="mast">
-            <header><span class="brand">XPP</span><span class="status">${esc(status)}</span></header>
+            <header><span class="brand">XPP</span><span class="status">${offline ? "Not connected" : esc(status)}</span></header>
             <div class="signal ${signal}" aria-hidden="true"></div>
           </div>
           <div class="body">${body}</div>
@@ -493,11 +496,18 @@
       const events = new EventSource("/api/events");
       events.onmessage = (message) => {
         try {
-          take(JSON.parse(message.data));
+          const snapshot = JSON.parse(message.data);
+          offline = false;
+          take(snapshot);
         } catch {}
       };
       events.onerror = () => {
         events.close();
+        if (!offline) {
+          offline = true;
+          note = { text: "", bad: false };
+          render();
+        }
         setTimeout(connect, 2500);
       };
     }
