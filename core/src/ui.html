@@ -411,7 +411,7 @@
       const queue = app.querySelector(".queue");
       if (queue) queue.scrollTop = queueTop;
       // One brief transition per state change. No idle loop or background work.
-      if (busy) return;
+      if (busy || offline) return;
       const status = app.querySelector(".status")?.textContent;
       if (lastStatus && lastStatus !== status && !reduce.matches && !document.hidden) {
         app.querySelector(".signal")?.animate(
@@ -456,7 +456,7 @@
         else if (action === "extend") note = { text: "10 more minutes.", bad: false };
         await refresh();
       } catch {
-        note = { text: "Could not reach the XPP server.", bad: true };
+        note = { text: "Could not reach the XPP server.", bad: true, connectionError: true };
       } finally {
         busy = false;
         render();
@@ -497,6 +497,7 @@
       events.onmessage = (message) => {
         try {
           const snapshot = JSON.parse(message.data);
+          if (offline && note.connectionError) note = { text: "", bad: false };
           offline = false;
           take(snapshot);
         } catch {}
