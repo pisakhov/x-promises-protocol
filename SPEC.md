@@ -79,9 +79,9 @@ An `open` promise transitions to `broken` for exactly four reasons:
 
 | `break_reason` | Trigger | Default question for the human |
 | --- | --- | --- |
-| `late` | Current time exceeds `deadline` (detected by the core timer or on next check). | *"Missed its deadline. Give it more time, or cancel?"* |
-| `evidence_failed` | Worker attempts to finish (or check runs) and one or more evidence checks fail. | *"No proof yet. Check again, give it more time, or cancel?"* |
-| `stuck` | Worker explicitly reports it cannot proceed. | *"Worker is stuck. Send guidance to resume, or cancel?"* |
+| `late` | Current time exceeds `deadline` (detected by the core timer or on next check). | *"Give it more time?"* |
+| `evidence_failed` | Worker attempts to finish (or check runs) and one or more evidence checks fail. | *"No proof yet. Check again?"* |
+| `stuck` | Worker explicitly reports it cannot proceed. | *"What should it try next?"* |
 | `question` | Worker needs a decision from the human before continuing. | The worker's single question. |
 
 A hook that can refuse "done" may give the worker one retry: the promise stays `open` after the refusal and breaks with `evidence_failed` only if the retry still fails.

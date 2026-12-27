@@ -41,17 +41,15 @@ export function parseDeadline(input, nowMs = Date.now()) {
 function defaultQuestion(reason, detail) {
   switch (reason) {
     case "late":
-      return "Missed its deadline. Give it more time, or cancel?";
+      return "Give it more time?";
     case "evidence_failed":
-      return "No proof yet. Check again, give it more time, or cancel?";
+      return "No proof yet. Check again?";
     case "stuck":
-      return detail
-        ? `Worker is stuck (${detail}). Send guidance to resume, or cancel?`
-        : "Worker is stuck. Send guidance to resume, or cancel?";
+      return "What should it try next?";
     case "question":
-      return detail || "Worker has a question. Send an answer, or cancel?";
+      return detail || "It has a question. What do you say?";
     default:
-      return "Promise broke. Resume or cancel?";
+      return "Resume or cancel?";
   }
 }
 

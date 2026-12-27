@@ -33,10 +33,10 @@ Rules:
 - A promise is kept only when its evidence passes. "Done" is a claim, not evidence. When the
   worker says done, run the checks and record the result.
 - A promise breaks for exactly four reasons. Set break_reason and ask one question:
-    late             past the deadline      "Missed its deadline. Give it more time, or cancel?"
+    late             past the deadline      "Give it more time?"
     evidence_failed  a check fails at finish (a hook may allow one retry first, see Part 2)
-                                            "No proof yet. Check again, give it more time, or cancel?"
-    stuck            worker cannot proceed  "Worker is stuck. Send guidance to resume, or cancel?"
+                                            "No proof yet. Check again?"
+    stuck            worker cannot proceed  "What should it try next?"
     question         worker needs a choice  the worker's own single question
 - The person sees one card for a break: what was promised, what broke, that one question.
   Until Part 2 exists, the card is one short message.
