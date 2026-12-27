@@ -65,7 +65,11 @@ export async function startServer({
     throw new Error(`Refusing to bind to "${host}". XPP UI binds to localhost only (127.0.0.1).`);
   }
 
-  const uiHtml = fs.readFileSync(UI_HTML_PATH, "utf8");
+  // Inline the fixed local assets once. No asset routes or third-party requests.
+  const uiHtml = fs.readFileSync(UI_HTML_PATH, "utf8").replace(
+    /@@(manrope\.woff2|(?:track|break|kept)\.webp)@@/g,
+    (_, file) => fs.readFileSync(path.join(__dirname, "filament", file), "base64"),
+  );
   const clients = new Set();
   let lastSerialized = "";
 

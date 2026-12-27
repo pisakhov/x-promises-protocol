@@ -5,303 +5,176 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>XPP — Promises</title>
   <style>
+    @font-face {
+      font-family: Manrope;
+      src: url("data:font/woff2;base64,@@manrope.woff2@@") format("woff2");
+      font-weight: 200 800;
+      font-display: block;
+    }
     :root {
       color-scheme: dark;
-      --page: #181b1a;
-      --card: #1e2120;
-      --raised: #272a29;
-      --line: #2b2f2e;
-      --ink: #fafafa;
-      --muted: #a1a5a4;
-      --go: #20744a;
-      --ok: #6cb17b;
-      --warn: #c2976a;
-      --bad: #e5867f;
-      --solid: #fafafa;
-      --on-solid: #171a19;
+      --page: #111114;
+      --surface: #080809;
+      --ink: #fffaf5;
+      --muted: #c0bcbc;
+      --line: #333135;
+      --accent: #ffb57c;
+      --button: #ffb57c;
+      --on-button: #190d05;
+      --field: #201e1e;
     }
-
-    @media (prefers-color-scheme: light) {
-      :root:not([data-theme="dark"]) {
-        color-scheme: light;
-        --page: #f3f4f3;
-        --card: #ffffff;
-        --raised: #eef0ef;
-        --line: #e0e3e2;
-        --ink: #171a19;
-        --muted: #5f6563;
-        --ok: #2c7a46;
-        --warn: #8d6028;
-        --bad: #b3261e;
-        --solid: #171a19;
-        --on-solid: #ffffff;
-      }
-    }
-
     :root[data-theme="light"] {
       color-scheme: light;
-      --page: #f3f4f3;
-      --card: #ffffff;
-      --raised: #eef0ef;
-      --line: #e0e3e2;
-      --ink: #171a19;
-      --muted: #5f6563;
-      --ok: #2c7a46;
-      --warn: #8d6028;
-      --bad: #b3261e;
-      --solid: #171a19;
-      --on-solid: #ffffff;
+      --page: #f4f3f2;
+      --surface: white;
+      --ink: #181518;
+      --muted: #625d60;
+      --line: #e0dcdc;
+      --accent: #a73e04;
+      --button: #a73e04;
+      --on-button: white;
+      --field: #faf8f6;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
       min-height: 100dvh;
       display: flex;
-      flex-direction: column;
-      justify-content: center;
       background: var(--page);
       color: var(--ink);
-      font: 15px/1.35 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
-      -webkit-font-smoothing: antialiased;
+      font: 570 15px/1.45 Manrope, sans-serif;
+      word-spacing: .08em;
+      overflow-wrap: anywhere;
     }
-
     main {
-      width: 100%;
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 16px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      width: min(100%, 536px);
+      margin: auto;
+      padding: 20px 14px;
+      --pad: clamp(18px, 5.6vw, 30px);
     }
-
-    .card {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 10px;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      background: var(--card);
-    }
-
-    .card.broken { border-color: var(--warn); }
-
-    button, input { font: inherit; color: inherit; }
-
-    button {
-      margin: 0;
+    button, input {
       padding: 0;
-      border: 0;
-      background: none;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    button:disabled { cursor: default; opacity: 0.5; }
-    button:active:not(:disabled) { opacity: 0.65; }
-    button:focus-visible, input:focus-visible { outline: 2px solid var(--ok); outline-offset: 1px; }
-
-    .small { font-size: 13px; color: var(--muted); }
-    .wrap { overflow-wrap: anywhere; }
-    .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-    .warn { color: var(--warn); }
-    .creature { display: block; flex: none; }
-
-    /* The line: kept pile, then every promise in its place. */
-    .rail { display: flex; align-items: flex-start; gap: 6px; }
-
-    .pile {
-      flex: none;
-      min-width: 44px;
       min-height: 44px;
-      padding: 0 8px;
-      border-radius: 14px;
-      background: var(--raised);
-      color: var(--ok);
-      font-size: 13px;
-      font-weight: 600;
-      text-align: center;
+      font: inherit;
+      color: inherit;
+      word-spacing: inherit;
+      background: transparent;
+      border: none;
     }
-
-    .rail-word { align-self: center; }
-
-    .nodes {
-      position: relative;
-      flex: 1;
+    button { text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+    button:disabled { opacity: .55; cursor: wait; }
+    button:active { opacity: .75; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .card {
+      border-radius: 24px;
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: 0 8px 32px #1008000a;
+    }
+    .mast {
+      background: #080809;
+      color: #fffaf5;
+    }
+    header, .meta, .fact, .actions, .answer, .entry, .queue {
       display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-around;
-      row-gap: 6px;
-      max-height: 200px;
-      overflow-y: auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
     }
-
-    .nodes.lined::before {
+    header { padding: var(--pad) var(--pad) 0; }
+    .brand { font-weight: 800; font-size: 25px; line-height: 1; letter-spacing: -.065em; }
+    .status { display: flex; align-items: center; gap: 9px; color: #ffb57c; font-size: 14px; font-weight: 740; }
+    .status::before {
       content: "";
-      position: absolute;
-      top: 19px;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: var(--line);
-    }
-
-    .nodes.many { justify-content: flex-start; }
-
-    .node {
-      position: relative;
-      flex: 0 1 88px;
-      min-width: 60px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      color: var(--muted);
-      font-size: 13px;
-      text-align: center;
-    }
-
-    .nodes.many .node { flex: none; width: 68px; }
-    .node.current { color: var(--ink); }
-    .node.warn { color: var(--warn); }
-
-    .ring {
-      display: grid;
-      place-items: center;
-      padding: 3px;
-      border: 2px solid currentColor;
+      height: 6px;
+      width: 6px;
       border-radius: 50%;
-      background: var(--card);
+      background: currentColor;
+      box-shadow: 0 0 10px #ff924b;
     }
-
-    /* The one promise that is unfolded. */
-    .who {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      min-height: 44px;
-      padding: 0 6px;
+    .signal {
+      aspect-ratio: 800 / 360;
+      background-size: cover;
+      mask-image: linear-gradient(transparent, black 18%, black 86%, transparent);
     }
-
-    .who b { font-weight: 600; text-wrap: balance; }
-    .status { flex: none; font-size: 13px; color: var(--muted); }
-    .status.warn { color: var(--warn); }
-
+    .track { background-image: url("data:image/webp;base64,@@track.webp@@"); }
+    .break { background-image: url("data:image/webp;base64,@@break.webp@@"); }
+    .kept { background-image: url("data:image/webp;base64,@@kept.webp@@"); }
+    .empty .signal, .offline .signal { opacity: .38; }
+    .offline .status { color: #c0bcbc; }
+    .offline .status::before { box-shadow: none; }
+    .body { padding: 16px var(--pad) var(--pad); }
+    :root[data-theme="light"] .body { padding-top: var(--pad); }
+    .meta, .small, .note, .more { font-size: 14px; color: var(--muted); }
+    .meta { align-items: start; margin-bottom: 13px; font-weight: 610; }
+    time, .key { flex: none; }
     h1 {
-      margin: 0;
-      padding: 0 6px;
-      font-size: 22px;
-      font-weight: 600;
-      letter-spacing: -0.4px;
-      line-height: 1.25;
+      margin: 0 0 22px;
+      font-size: clamp(26px, 7.8vw, 38px);
+      letter-spacing: -.035em;
+      word-spacing: .09em;
+      line-height: 1.16;
+      font-weight: 730;
       text-wrap: balance;
     }
-
-    .fact {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .empty h1 { color: var(--muted); text-align: center; margin: 0; font-size: 21px; }
+    .fact, .entry {
+      min-height: 52px;
+      padding: 10px 0;
       width: 100%;
-      min-height: 44px;
-      padding: 8px;
-      border-radius: 12px;
+      border-top: 1px solid var(--line);
+      font-weight: 690;
     }
-
-    .fact.now { background: var(--raised); }
-    .fact .key { flex: none; width: 72px; font-size: 13px; color: var(--muted); }
-    .fact.now .key { color: var(--warn); }
-
+    .key { color: var(--muted); font-size: 13px; font-weight: 590; width: 70px; }
+    .grow { flex: 1; min-width: 0; }
+    .grow > span { display: block; }
+    .fact .grow { white-space: pre-line; }
+    .more { white-space: pre-line; padding: 0 0 15px; line-height: 1.65; }
     .chev { flex: none; color: var(--muted); }
-
-    .more {
-      padding: 2px 8px 6px;
-      color: var(--muted);
-      font-size: 13px;
-      white-space: pre-line;
-      overflow-wrap: anywhere;
+    .accent, .bad, .now .grow, .proof .grow { color: var(--accent); }
+    .tick {
+      display: inline-block;
+      width: 13px;
+      height: 8px;
+      border: solid currentColor;
+      border-width: 0 0 2px 2px;
+      transform: rotate(-45deg);
+      margin: 0 10px 3px 1px;
     }
-
-    .actions { display: flex; flex-wrap: wrap; gap: 2px; }
-
-    .act {
-      min-height: 44px;
-      padding: 0 12px;
-      border-radius: 14px;
-      color: var(--muted);
-      font-weight: 600;
+    .actions, .answer { margin-top: 16px; gap: 8px; }
+    .actions { flex-wrap: wrap; }
+    .act { font-size: 14px; font-weight: 750; padding: 0 5px; text-align: center; }
+    .act[data-act="cancel"] { color: var(--muted); }
+    .go, .solid { padding: 0 16px; border-radius: 24px; background: var(--button); color: var(--on-button); }
+    input { flex: 1; min-width: 0; font-size: 16px; border: 1px solid var(--line); padding: 0 14px; background: var(--field); border-radius: 22px; }
+    input::placeholder { color: var(--muted); opacity: 1; }
+    .note { text-align: center; margin: 12px 0 0; }
+    .queue { flex-wrap: wrap; gap: 8px; margin-top: 14px; max-height: 190px; overflow: auto; }
+    .node {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      flex: 1 1 92px;
+      place-content: center;
       text-align: center;
-    }
-
-    .act.go { background: var(--go); color: #fff; }
-    .act.solid { background: var(--solid); color: var(--on-solid); }
-
-    input {
-      flex: 1;
       min-width: 0;
-      min-height: 44px;
-      padding: 8px 12px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--raised);
-    }
-
-    .answer { display: flex; gap: 8px; }
-
-    /* Kept promises with their proof. */
-    .rows.tall { max-height: 320px; overflow-y: auto; }
-    .kept { border-radius: 12px; }
-    .kept.open { background: var(--raised); }
-
-    .kept > button {
-      display: flex;
-      gap: 8px;
-      width: 100%;
-      min-height: 44px;
       padding: 8px;
-      border-radius: 12px;
-    }
-
-    .tick { flex: none; width: 16px; color: var(--ok); font-weight: 700; }
-
-    .two {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
-      overflow-wrap: anywhere;
-    }
-
-    .three {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-      overflow: hidden;
-      overflow-wrap: anywhere;
-    }
-
-    .end { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-
-    .proof {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 0 8px 10px 32px;
       font-size: 13px;
-      overflow-wrap: anywhere;
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 14px;
     }
-
-    .empty { padding: 28px 12px; text-align: center; }
-    .note { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
-    .note.bad { color: var(--bad); }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before { animation: none !important; }
+    .node b { color: var(--ink); font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .node[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--accent); }
+    .history { max-height: 42vh; overflow: auto; }
+    .entry .small { font-weight: 570; margin-top: 3px; }
+    .entry time { font-size: 13px; color: var(--muted); }
+    .fresh { margin-top: 14px; padding: 0 var(--pad); }
+    .fresh .entry:first-child { border: none; }
+    @media (max-width: 360px) {
+      .meta, .fact, .entry { font-size: 13px; gap: 10px; }
+      .actions .act { padding: 0 6px; font-size: 13px; }
+      .actions .go { padding: 0 12px; }
     }
   </style>
 </head>
@@ -311,150 +184,22 @@
   <script>
     const app = document.getElementById("app");
     const theme = new URLSearchParams(location.search).get("theme");
-    if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
+    const light = matchMedia("(prefers-color-scheme: light)");
+    function setTheme() {
+      document.documentElement.dataset.theme = theme === "light" || theme === "dark" ? theme : light.matches ? "light" : "dark";
+    }
+    light.addEventListener("change", setTheme);
+    setTheme();
 
     let state = { promises: [] };
     let loaded = false;
+    let offline = false;
     let busy = false;
     let picked = null; // a promise id, or "pile"
     let note = { text: "", bad: false };
     const unfolded = new Set();
     const seen = new Map(); // id -> last state
     const fresh = new Set(); // kept while this page was open
-
-    /* CREATURES */
-    // One creature per agent, always the same for the same name.
-    function creature(name, size) {
-      size = +size || 48;
-      var s = String(name), h = 2166136261, i;
-      for (i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
-      var k = h % 11;
-      // light, body, shade: owl, crab, bee, squid, fox, octopus, frog, jellyfish, cat, bunny, snail
-      var c = ("b4efff 2b9bfa 1747b0|ffb592 ff4b3a a81520|fff8ad ffc814 c26f00|d2fff5 16e0c6 068aa0|" +
-        "ffda94 ff861a b23c06|ecd3ff 9d55f7 4f1da8|ebff96 48d02c 12701f|ffe0f5 ff5cc0 a81c83|" +
-        "ffffff abb6dc 474f7c|ffe8cc da925a 7c4320|cfd6ff 6668f5 2a2596").split("|")[k].split(" ");
-      var L = "#" + c[0], B = "#" + c[1], D = "#" + c[2], INK = "#191230", W = "#fff";
-      var u = "crj" + (creature.n = (creature.n || 0) + 1), R = "url(#" + u;
-
-      function E(x, y, rx, ry, a) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '"' + a + "/>"; }
-      function P(d, a) { return '<path d="' + d + '"' + a + "/>"; }
-      function F(f, o) { return ' fill="' + f + '"' + (o ? ' opacity="' + o + '"' : ""); }
-      function O(f, w) { return ' stroke="' + f + '" stroke-width="' + w + '" stroke-linejoin="round"'; }
-      function S(f, w) { return ' fill="none" stroke-linecap="round"' + O(f, w); }
-      var J = F(R + ")") + O(D, 1.4);
-      function limb(d, w, f) { return P(d, S(D, w + 2.4)) + P(d, S(f || B, w)); }
-      function two(x) { return x + '<g transform="matrix(-1 0 0 1 48 0)">' + x + "</g>"; }
-      function gloss(x, y, rx, ry, a) { return E(x, y, rx, ry, F(W, .72) + ' transform="rotate(' + (a || -35) + " " + x + " " + y + ')"'); }
-      function paw(x, y, rx, f) { return E(x, y, rx, 2.7, F(f) + O(D, 1.2)); }
-      function eye(x, y, r, d) {
-        return E(x, y, r, r, F(W) + O(D, 1)) +
-          E(x + d, y + .5, r * .68, r * .72, F(INK)) +
-          E(x + d - r * .2, y - r * .22, r * .29, r * .29, F(W)) +
-          E(x + d + r * .28, y + r * .38, r * .13, r * .13, F(W));
-      }
-      function lid(x, y, r, f, d) {
-        return E(x, y, r, r, F(f) + O(d, 1)) + P("M" + (x - r * .65) + " " + y + "q" + r * .65 + " " + r * .7 + " " + r * 1.3 + " 0", S(INK, 1.5));
-      }
-      function eyes(a, b, y, r, f, d) {
-        return eye(a, y, r, .7) + eye(b, y, r, -.7) + '<g class="crj-b" opacity="0" style="animation-delay:-' + (h % 47) / 10 + 's">' +
-          lid(a, y, r, f || R + ")", d || D) + lid(b, y, r, f || R + ")", d || D) + "</g>";
-      }
-      function smile(y, x) { return P("M" + ((x || 24) - 3) + " " + y + "q3 3.6 6 0", S(INK, 1.7)); }
-      function blush(x, y) { return E(x, y, 3, 1.8, F("#ff3d7f", .48)); }
-
-      var art = [
-        () => /* owl */
-          two(P("M12 22Q2 23 .5 34L4.5 33.5L2.5 39L7 38L6.5 43Q13 42 15 34Z", F(D) + O(D, 1.6))) +
-          P("M7 2Q14 4 17.5 10Q24 8 30.5 10Q34 4 41 2Q44 11 40.5 18Q43 23 42 31Q41 45 24 45Q7 45 6 31Q5 23 7.5 18Q4 11 7 2Z", J) +
-          E(24, 36.5, 10.5, 8, F(L)) +
-          P("M18 35l2 2 2-2m4 0 2 2 2-2m-8 4 2 2 2-2", S(B, 1.5)) +
-          two(E(17, 45, 4.2, 2.2, F("#ffa51f"))) +
-          gloss(11.5, 10, 3.4, 1.7) + eyes(15.8, 32.2, 20, 7.9) +
-          P("M20.5 26.5h7L24 33Z", F("#ffb51f") + O("#9c5200", 1)),
-        () => /* crab */
-          limb("M11 35L4 38M13 39L8 45M37 35l7 3M35 39l5 6", 2.4) +
-          limb("M13 31Q7 28 8 21M35 31Q41 28 40 21", 3) +
-          two(P("M9 22Q1 21 1 13Q1 5 9 2L9.5 11L16 5Q21 12 17 18Q14 23 9 22Z", J) + gloss(5, 10, 1.6, 3, 25)) +
-          E(24, 33, 17, 12, J) + gloss(13.5, 29, 2.4, 4, 45) +
-          eyes(17.4, 30.6, 22, 7) + two(blush(13, 36)) +
-          P("M19 34q5 9 10 0Z", F(INK)) + E(24, 37, 2.4, 1.2, F("#ff8a9e")),
-        () => /* bee */
-          two(E(9, 20, 8, 12, F("#dcf6ff") + O("#3f8fc4", 1.3) + ' transform="rotate(-38 9 20)"')) +
-          two(P("M19 13Q18 6 12 5", S("#4a2d08", 2.2)) + E(11.5, 5, 3.4, 3.4, F("#3d2708"))) +
-          P("M20 43l4 5 4-5Z", F("#3d2708")) +
-          E(24, 28, 16.5, 17, J) +
-          P("M8.5 33Q24 40 39.5 33L37 39Q24 45.5 11 39ZM15 42.5Q24 45 33 42.5Q24 48 15 42.5Z", F("#3d2708")) +
-          gloss(15.5, 16.5, 5, 2.6) + eyes(17, 31, 24, 7) + two(blush(12, 31)) + smile(31.5),
-        () => /* rocket squid */
-          limb("M17 34Q15 42 7 43M24 35V45M31 34Q33 42 41 43", 4.4) +
-          two(P("M14 16L2 30Q1 35 14 32Z", J)) +
-          P("M24 1Q38 11 38 25V30Q38 37 31 37H17Q10 37 10 30V25Q10 11 24 1Z", J) +
-          gloss(18.5, 10.5, 2.4, 5.5, 40) +
-          E(24, 10, 1.7, 1.7, F(L)) + E(29, 14, 1.2, 1.2, F(L)) +
-          eyes(17, 31, 23, 7) + two(blush(13.5, 30.5)) + smile(31),
-        () => /* fox */
-          P("M3 2L18 13Q24 11 30 13L45 2Q48 15 42 23L47.5 33L39 35Q34 46 24 46Q14 46 9 35L.5 33L6 23Q0 15 3 2Z", J) +
-          two(P("M6.5 8L15 15L7.5 19Z", F("#5e1f0c"))) +
-          P("M3 32.5Q14 27 21 33Q24 29 27 33Q34 27 45 32.5L39 35Q34 45.5 24 45.5Q14 45.5 9 35Z", F("#fff5e6")) +
-          gloss(16, 16.5, 4, 1.8, -20) + eyes(15.4, 32.6, 25, 6.6) +
-          E(24, 35.5, 3.8, 2.8, F(INK)) + E(22.8, 34.6, 1.1, .7, F(W)) +
-          smile(39.8),
-        () => /* octopus */
-          P("M9 25C9-5 39-5 39 25V29Q40 35 43 34Q42 29 46 30Q50 40 42 42.5Q38 43.5 36 41Q37 47 31.5 46.5Q26 46 27.5 39Q24 36 20.5 39Q22 46 16.5 46.5Q11 47 12 41Q10 43.5 6 42.5Q-2 40 2 30Q6 29 5 34Q8 35 9 29Z", J) +
-          gloss(15.5, 9, 5, 2.6) +
-          two(E(5, 38.5, 1.4, 1.4, F(L)) + E(16.5, 42.5, 1.4, 1.4, F(L))) +
-          eyes(16.6, 31.4, 21.5, 7.3) + two(blush(12.5, 30)) +
-          E(24, 31.3, 2.6, 3, F(INK)) + E(24, 32.7, 1.5, 1.2, F("#ff7d9c")),
-        () => /* frog */
-          P("M3 31Q3 22 8 18Q5 3 15.5 3Q23 3 23.5 12H24.5Q25 3 32.5 3Q43 3 40 18Q45 22 45 31Q45 43 24 43Q3 43 3 31Z", J) +
-          E(24, 37.5, 12, 5, F(L)) +
-          two(E(10, 43, 7.5, 3.6, J)) +
-          gloss(7.5, 24, 1.8, 3.6, 30) + eyes(15, 33, 13, 7.4) + two(blush(9.5, 28)) +
-          P("M13 25Q24 29 35 25Q33 36 24 36Q15 36 13 25Z", F("#14401c")) +
-          P("M18 33q6-5 12 0q-6 5-12 0Z", F("#ff6f8d")),
-        () => /* jellyfish */
-          limb("M12.5 29q-5 4 0 8t0 7.5M24 30q5 4 0 8t0 7.5M35.5 29q5 4 0 8t0 7.5", 4, "#ff9edb") +
-          P("M4 25C4-6 44-6 44 25Q44 33 39 31q-2.5-4-5 0t-5 0t-5 0t-5 0t-5 0t-5 0Q4 33 4 25Z", J) +
-          E(33, 8.5, 2, 2, F(L, .8)) + E(38, 14.5, 1.3, 1.3, F(L, .8)) +
-          gloss(14, 9.5, 5, 2.6) + eyes(16.2, 31.8, 17.5, 7) + two(blush(10.5, 23)) + smile(25),
-        () => /* cat */
-          limb("M30 43Q45 47 44 35Q43 29 39 31", 4.6) +
-          P("M12 32Q7 46 15 46H29Q37 46 32 32Z", J) +
-          paw(17, 44.5, 4, W) + paw(27, 44.5, 4, W) +
-          P("M5 2L17 10Q22 8.5 27 10L39 2Q41 11 39.5 17Q43 21 42.5 26Q41 38 22 38Q3 38 1.5 26Q1 21 4.5 17Q3 11 5 2Z", J) +
-          P("M7 6.5L14.5 11.5L7 16ZM37 6.5L29.5 11.5L37 16Z", F("#ff74a8")) +
-          P("M22 10.5v5M17.5 11.5l1 3.5M26.5 11.5l-1 3.5", S(D, 1.8)) +
-          gloss(8, 18, 1.5, 3, 35) + eyes(13.4, 30.6, 23, 7) +
-          P("M19.5 29h5L22 32Z", F("#ff4f8b")) +
-          smile(32.8, 22),
-        () => /* bunny */
-          P("M15 23C7 19 4 1 12 1C19 1 22 13 22 21ZM26 21C26 9 30 2 37 2C45 3 48 12 46 19C42 21 38 18 37 11C34 13 33 18 33 23Z", J) +
-          P("M15.5 18C11 14 9 5 12.5 5C16 5 18 11 18.5 18ZM29 19C29 11 32 6 36 5.5C34 9 32 13 32 19Z", F("#ff8fab")) +
-          E(24, 32, 18, 14, J) +
-          two(paw(14, 45, 6.5, L)) +
-          gloss(11.5, 25, 2, 4, 40) + eyes(16.4, 31.6, 29, 7) + two(blush(10.5, 36)) +
-          E(24, 35.5, 2.6, 1.8, F("#e23c6a")) +
-          P("M21 38.5h6v2q0 2-1.5 2h-3q-1.5 0-1.5-2ZM24 38.5v4", F(W) + O(INK, 1)),
-        () => /* snail */
-          limb("M11 29L8 13M17 29L20 12", 3, "#9df2c4") +
-          P("M3 33Q3 23 14 23Q24 23 24 34L43 39Q49 45 41 46H9Q2 45 3 40Z", F("#9df2c4") + O("#1f7a5c", 1.4)) +
-          E(31.5, 26, 15.5, 15.5, J) +
-          P("M32 27c3-1 4 3 1 4c-4 2-8-2-6-6c2-6 10-7 13-2c3 5 1 12-4 14", S(L, 2.8)) +
-          gloss(25, 16, 4, 2.2) + eyes(7.8, 20.2, 12, 6.4, "#9df2c4", "#1f7a5c") + blush(6.5, 33) +
-          smile(32.5, 14)
-      ][k]();
-
-      return '<svg xmlns="http://www.w3.org/2000/svg" class="creature" aria-hidden="true" width="' + size + '" height="' + size +
-        '" viewBox="0 0 48 48" style="--glow:' + B + ';overflow:visible">' +
-        "<style>@media (prefers-reduced-motion:no-preference){.crj-b{animation:crj-b 5s steps(1) infinite}}" +
-        "@keyframes crj-b{0%{opacity:0}94%{opacity:1}97.5%{opacity:0}}</style>" +
-        '<radialGradient id="' + u + '" cx=".36" cy=".26" r=".8"><stop stop-color="' + L + '"/><stop offset=".46" stop-color="' + B +
-        '"/><stop offset=".86" stop-color="' + D + '"/><stop offset="1" stop-color="' + B + '"/></radialGradient>' +
-        '<radialGradient id="' + u + 'g"><stop offset=".4" stop-color="' + B + '" stop-opacity=".45"/><stop offset="1" stop-color="' + B +
-        '" stop-opacity="0"/></radialGradient>' +
-        E(24, 25, 28, 28, F(R + "g)")) + art + "</svg>";
-    }
-    /* END CREATURES */
 
     function esc(value) {
       return String(value ?? "")
@@ -500,14 +245,14 @@
     }
 
     // A row that opens to the technical details.
-    function fact(label, text, p, lines, highlight) {
+    function fact(label, text, p, lines, type = "") {
       const key = `${label}:${p.id}`;
       const open = unfolded.has(key);
       const row = button(
-        `fact${highlight ? " now" : ""}`,
+        `fact ${type}`,
         "unfold",
         key,
-        `<span class="key">${label}</span><span class="grow"><span class="three">${esc(text)}</span></span>${chevron(open)}`,
+        `<span class="key">${label}</span><span class="grow">${type === "proof" ? '<i class="tick"></i>' : ""}${esc(text)}</span>${chevron(open)}`,
         `aria-expanded="${open}"`,
       );
       return row + (open ? `<div class="more">${esc(lines.filter(Boolean).join("\n"))}</div>` : "");
@@ -537,115 +282,123 @@
       return `<div class="actions">${late ? extend + check : check + extend}${act("cancel", "Cancel")}</div>`;
     }
 
+    function proofDetails(p) {
+      return [
+        ...p.evidence.map((e, i) => p.last_check?.results?.[i]?.summary || proofLabel(e)),
+        `Checked by XPP at ${clock(p.closed_at || p.updated_at)}`,
+      ];
+    }
+
     function handoff(p) {
+      const kept = p.state === "kept";
       const broken = p.state === "broken";
+      const time = kept ? `Checked ${clock(p.closed_at || p.updated_at)}` : `Due ${clock(p.deadline)}`;
+      const title = broken ? p.question || "Resume or cancel?" : p.expect;
+      const head = `
+        <div class="meta"><span>${esc(p.to)} for ${esc(p.from)}</span><time>${esc(time)}</time></div>
+        <h1>${esc(title)}</h1>`;
+      if (kept) {
+        return head + fact("Proof", p.evidence.map(proofLabel).join("\n"), p, proofDetails(p), "proof");
+      }
       if (!broken) {
-        const key = `open:${p.id}`;
-        const open = unfolded.has(key);
-        return (
-          button(
-            "who",
-            "unfold",
-            key,
-            `${creature(p.to, 34)}<span class="grow wrap"><b class="three">${esc(p.expect)}</b><span class="small">${esc(p.to)} · for ${esc(p.from)}</span></span><span class="status">Working</span>`,
-            `aria-expanded="${open}"`,
-          ) + (open ? `<div class="more">${esc(promisedLines(p).filter(Boolean).join("\n"))}</div>` : "")
-        );
+        const targets = p.evidence.map((e) => e.kind === "file_exists" ? fileName(e.path) : e.cmd);
+        return head + fact("Awaiting", targets.join("\n"), p, promisedLines(p));
       }
       const now = nowText(p);
-      const checked = [
-        ...(p.last_check?.results || []).map((r) => r.summary),
-        p.attempts ? `Checked ${p.attempts} ${p.attempts === 1 ? "time" : "times"}` : "",
-      ];
-      return `
-        <div class="who">${creature(p.to, 34)}<span class="grow wrap"><span class="three"><b>${esc(p.to)}</b> <span class="small">· for ${esc(p.from)}</span></span></span><span class="status warn">${needsAnswer(p) ? "Needs you" : "Broken"}</span></div>
-        <h1 class="wrap">${esc(p.question || "Resume or cancel?")}</h1>
-        <div>
-          ${fact("Promised", p.expect, p, promisedLines(p), false)}
-          ${now ? fact("Now", now, p, checked.some(Boolean) ? checked : [p.break_detail], true) : ""}
-        </div>
-        ${actions(p)}`;
+      const checked = p.break_reason === "evidence_failed" && p.last_check
+        ? [...p.last_check.results.map((r) => r.summary), `Checked ${p.attempts} ${p.attempts === 1 ? "time" : "times"}`]
+        : [p.break_detail];
+      return head + fact("Promised", p.expect, p, promisedLines(p))
+        + (now ? fact("Now", now, p, checked, "now") : "") + actions(p);
     }
 
-    function keptRows(items, tall) {
-      const rows = items.map((p) => {
-        const open = unfolded.has(`kept:${p.id}`);
-        const labels = p.evidence.map(proofLabel);
-        const checks = p.evidence.map((e, i) => {
-          // A file's name says it all; a command also shows what was run.
-          const ran = e.kind === "command" ? `<div class="small">${esc(p.last_check?.results?.[i]?.summary || e.cmd)}</div>` : "";
-          return `<div>✓ ${esc(proofLabel(e))}${ran}</div>`;
-        });
-        return `<div class="kept${open ? " open" : ""}">
-          ${button(
-            "",
-            "unfold",
-            `kept:${p.id}`,
-            `<span class="tick">✓</span>
-             <span class="grow"><span class="two">${esc(p.expect)}</span><span class="small two">${open ? "Checked" : `Checked: ${esc(labels.join(" · "))}`}</span></span>
-             <span class="end small"><span>${esc(clock(p.closed_at || p.updated_at))}</span>${chevron(open)}</span>`,
-            `aria-expanded="${open}"`,
-          )}
-          ${open ? `<div class="proof">${checks.join("")}<div class="small">${esc(p.to)}, for ${esc(p.from)}. Checked by XPP, not taken on ${esc(p.to)}'s word.</div></div>` : ""}
-        </div>`;
-      });
-      return `<div class="rows${tall ? " tall" : ""}">${rows.join("")}</div>`;
+    function keptRows(items) {
+      return items.map((p) => {
+        const key = `kept:${p.id}`;
+        const open = unfolded.has(key);
+        const row = button("entry", "unfold", key, `
+          <span class="grow">
+            <span><i class="tick accent"></i>${esc(p.expect)}</span>
+            <span class="small">${esc(p.evidence.map(proofLabel).join(" · "))}</span>
+          </span>
+          <time>${esc(clock(p.closed_at || p.updated_at))}</time>${chevron(open)}`,
+          `aria-expanded="${open}"`);
+        const details = [`${p.to} for ${p.from}`, ...proofDetails(p)];
+        return row + (open ? `<div class="more">${esc(details.join("\n"))}</div>` : "");
+      }).join("");
     }
 
-    function rail(active, kept, current, pile) {
-      const chip = kept.length
-        ? button("pile", "pile", "", pile ? "Close" : `✓ ${kept.length}`, `aria-expanded="${pile}" aria-label="${kept.length} kept"`)
-        : "";
+    function queue(active, kept, current, pile) {
+      if (active.length + kept.length < 2) return "";
       const nodes = active.map((p) => {
         const broken = p.state === "broken";
         const label = broken ? (needsAnswer(p) ? "Waiting" : "Broken") : clock(p.deadline);
-        const on = !pile && current === p;
-        return button(
-          `node${broken ? " warn" : on ? " current" : ""}`,
-          "pick",
-          p.id,
-          `<span class="ring">${creature(p.to, 26)}</span><span>${esc(label)}</span>`,
-          `aria-pressed="${on}" aria-label="${esc(`${p.to}: ${p.expect}, ${label}`)}"`,
-        );
+        return button("node", "pick", p.id,
+          `<b>${esc(p.to)}</b><span class="${broken ? "accent" : ""}">${esc(label)}</span>`,
+          `aria-pressed="${!pile && current === p}" aria-label="${esc([p.to, p.expect, label].join(", "))}"`);
       });
-      const layout = `nodes ${active.length > 4 ? "many" : "lined"}`;
-      return `<div class="rail">${chip}${
-        active.length ? `<div class="${layout}">${nodes.join("")}</div>` : pile ? "" : `<span class="rail-word small">Kept</span>`
-      }</div>`;
+      if (kept.length) nodes.push(button("node", "pile", "",
+        `<b>${kept.length} kept</b>${pile ? "Close" : "Proof"}`, `aria-expanded="${pile}"`));
+      return `<nav class="queue" aria-label="Promises">${nodes.join("")}</nav>`;
     }
 
     function draw() {
-      const at = (iso) => Date.parse(iso) || 0;
       const active = state.promises
         .filter((p) => p.state === "open" || p.state === "broken")
-        .sort((a, b) => at(a.created_at) - at(b.created_at));
-      const kept = state.promises.filter((p) => p.state === "kept").sort((a, b) => at(b.closed_at) - at(a.closed_at));
-      const line = note.text ? `<p class="note${note.bad ? " bad" : ""}">${esc(note.text)}</p>` : "";
-
-      if (!active.length && !kept.length) {
-        return `<section class="card empty small">${loaded ? "Nothing promised yet." : ""}</section>${line}`;
+        .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+      const kept = state.promises.filter((p) => p.state === "kept")
+        .sort((a, b) => Date.parse(b.closed_at) - Date.parse(a.closed_at));
+      if (!loaded) return offline ? '<p class="note">Not connected. Retrying…</p>' : "";
+      const pile = picked === "pile" && kept.length && active.length + kept.length > 1;
+      const current = active.find((p) => p.id === picked)
+        || active.find((p) => p.state === "broken") || active[0] || kept[0];
+      let signal = "track";
+      let status = "On track";
+      let body;
+      if (!current) {
+        status = "Quiet";
+        body = "<h1>Nothing promised yet.</h1>";
+      } else if (pile || current.state === "kept") {
+        signal = "kept";
+        status = "Kept";
+        body = pile ? `<div class="history">${keptRows(kept)}</div>` : handoff(current);
+      } else {
+        if (current.state === "broken") {
+          signal = "break";
+          status = { stuck: "Stuck", question: "Waiting for you", late: "Late" }[current.break_reason] || "Broken";
+        }
+        body = handoff(current);
       }
-
-      const pile = picked === "pile" && kept.length > 0;
-      const current = active.find((p) => p.id === picked) || active.find((p) => p.state === "broken") || active[0];
-      // The proof shows by itself when a promise is kept, and when nothing else is going on.
-      const proven = pile ? [] : (active.length ? kept.filter((p) => fresh.has(p.id)) : kept).slice(0, 3);
-
+      const proven = active.length && !pile ? kept.filter((p) => fresh.has(p.id)).slice(0, 3) : [];
       return `
-        ${proven.length ? `<section class="card">${keptRows(proven)}</section>` : ""}
-        <section class="card${!pile && current?.state === "broken" ? " broken" : ""}">
-          ${rail(active, kept, current, pile)}
-          ${pile ? keptRows(kept, true) : current ? handoff(current) : ""}
+        <section class="card${current ? "" : " empty"}${offline ? " offline" : ""}">
+          <div class="mast">
+            <header><span class="brand">XPP</span><span class="status">${offline ? "Not connected" : esc(status)}</span></header>
+            <div class="signal ${signal}" aria-hidden="true"></div>
+          </div>
+          <div class="body">${body}</div>
         </section>
-        ${line}`;
+        ${note.text ? `<p class="note${note.bad ? " bad" : ""}">${esc(note.text)}</p>` : ""}
+        ${queue(active, kept, current, pile)}
+        ${proven.length ? `<section class="card fresh" aria-label="Just kept">${keptRows(proven)}</section>` : ""}`;
     }
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    function stopMotion() {
+      if (document.hidden || reduce.matches) app.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    }
+    document.addEventListener("visibilitychange", stopMotion);
+    reduce.addEventListener("change", stopMotion);
+
+    let lastStatus;
 
     // Redraw without losing a half-typed answer, keyboard focus or scroll position.
     function render() {
       const input = app.querySelector("input");
       const draft = input && { id: input.dataset.id, value: input.value, from: input.selectionStart, to: input.selectionEnd };
       const focused = app.contains(document.activeElement) ? document.activeElement.dataset.key : null;
-      const scrolled = app.querySelector(".rows.tall")?.scrollTop || 0;
+      const historyTop = app.querySelector(".history")?.scrollTop || 0;
+      const queueTop = app.querySelector(".queue")?.scrollTop || 0;
       app.innerHTML = draw();
       const next = app.querySelector("input");
       if (next && draft && next.dataset.id === draft.id) {
@@ -653,18 +406,33 @@
         next.setSelectionRange(draft.from, draft.to);
       }
       if (focused) [...app.querySelectorAll("[data-key]")].find((el) => el.dataset.key === focused)?.focus();
-      const tall = app.querySelector(".rows.tall");
-      if (tall) tall.scrollTop = scrolled;
+      const history = app.querySelector(".history");
+      if (history) history.scrollTop = historyTop;
+      const queue = app.querySelector(".queue");
+      if (queue) queue.scrollTop = queueTop;
+      // One brief transition per state change. No idle loop or background work.
+      if (busy) return;
+      const status = app.querySelector(".status")?.textContent;
+      if (lastStatus && lastStatus !== status && !reduce.matches && !document.hidden) {
+        app.querySelector(".signal")?.animate(
+          [{ opacity: .35, transform: "scaleY(.72)" }, { opacity: 1, transform: "scaleY(1)" }],
+          { duration: 420, easing: "ease-out" },
+        );
+      }
+      lastStatus = status;
     }
 
     function take(snapshot) {
       for (const p of snapshot.promises) {
+        if (loaded && seen.get(p.id) !== p.state && !busy) note = { text: "", bad: false };
         if (p.state === "kept" && loaded && seen.get(p.id) !== "kept") {
           fresh.add(p.id);
           note = { text: "", bad: false };
         }
         seen.set(p.id, p.state);
       }
+      // Once the last active promise closes, the main card itself shows proof.
+      if (!snapshot.promises.some((p) => p.state === "open" || p.state === "broken")) fresh.clear();
       state = snapshot;
       loaded = true;
       render();
@@ -728,11 +496,18 @@
       const events = new EventSource("/api/events");
       events.onmessage = (message) => {
         try {
-          take(JSON.parse(message.data));
+          const snapshot = JSON.parse(message.data);
+          offline = false;
+          take(snapshot);
         } catch {}
       };
       events.onerror = () => {
         events.close();
+        if (!offline) {
+          offline = true;
+          note = { text: "", bad: false };
+          render();
+        }
         setTimeout(connect, 2500);
       };
     }
