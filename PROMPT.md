@@ -59,7 +59,8 @@ piece that does, for the harness you are running in, and say plainly if it canno
      Still failing on the retry: mark it broken (evidence_failed), point to the card and
        let the agent stop. Never loop.
      A worker still running in the background is on track: do not check or break its
-       promise when the parent stops.
+       promise when the parent stops. If the harness does not list running workers, note
+       them yourself from its subagent start and stop events.
      A subagent's finish checks the promises to its own name; the top-level finish checks
        those to "main".
    Register it for this project only, and show me the config change.
