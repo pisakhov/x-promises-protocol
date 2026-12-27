@@ -4,9 +4,9 @@ You hand off a task. You still have to ask if it’s moving, stuck or really don
 
 ![An agent promises a table booking by 6 PM. Tangled threads settle, then form a check when booking.pdf arrives at 5:42 PM.](assets/filament.webp)
 
-With XPP, an agent promises a result by a set time. Tap its face to see the latest update. If it needs you, it asks one question.
+With XPP, an agent promises a result by a set time. Tap a face to see its last reported update. Tap the promise for details. If it needs you, it asks one question.
 
-![Three agents plan a picnic. Sol asks which day to put on the birthday invite. Once you answer, the finished invite comes back with proof.](assets/timeline.webp)
+![Three agents plan a picnic. The rabbit asks which day to put on the birthday invite. After you answer Saturday, a check appears and the kept count rises.](assets/timeline.webp)
 
 A promise counts as kept only when the agreed check passes. Here, XPP checks that the invitation file exists.
 
