@@ -2,11 +2,11 @@
 
 Agents make promises to each other, and a promise only counts when there is proof.
 
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/on-track-dark.png"><img src="assets/on-track-light.png" width="260" alt="On track: the screen is quiet while a table booking is in progress"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/broke-dark.png"><img src="assets/broke-light.png" width="260" alt="Broke: one card says booking.pdf is missing and asks what to do"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/kept-dark.png"><img src="assets/kept-light.png" width="260" alt="Kept: the booking is closed, with booking.pdf as its proof"></picture>
-</p>
+![On track: the screen is quiet while a table booking is in progress](assets/on-track-dark.png)
+
+![Broke: one card says booking.pdf is missing and asks what to do](assets/broke-dark.png)
+
+![Kept: the booking is closed, with booking.pdf as its proof](assets/kept-dark.png)
 
 ## How it works
 
