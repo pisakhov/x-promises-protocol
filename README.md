@@ -2,11 +2,7 @@
 
 Agents make promises to each other, and a promise only counts when there is proof.
 
-![On track: the screen is quiet while a table booking is in progress](assets/on-track-dark.png)
-
-![Broke: one card says booking.pdf is missing and asks what to do](assets/broke-dark.png)
-
-![Kept: the booking is closed, with booking.pdf as its proof](assets/kept-dark.png)
+![The XPP screen in three moments. On track: agents wait in line with their due times. Broke: one card asks one question, because booking.pdf is missing. Kept: the promise is closed with its proof.](assets/story.png)
 
 ## How it works
 
