@@ -82,9 +82,9 @@
       justify-content: space-between;
       gap: 14px;
     }
-    header { padding: var(--pad) var(--pad) 0; }
+    header { padding: 14px var(--pad) 0; gap: 13px; min-height: 58px; }
     .brand { font-weight: 800; font-size: 25px; line-height: 1; letter-spacing: -.065em; }
-    .status { display: flex; align-items: center; gap: 9px; color: #ffb57c; font-size: 14px; font-weight: 740; }
+    .status { flex: 1; display: flex; align-items: center; gap: 9px; color: #ffb57c; font-size: 14px; font-weight: 740; }
     .status::before {
       content: "";
       height: 6px;
@@ -99,10 +99,10 @@
     .empty .signal, .offline .signal { opacity: .38; }
     .offline .status { color: #c0bcbc; }
     .offline .status::before { box-shadow: none; }
-    .body { padding: 16px var(--pad) var(--pad); }
+    .body { border-top: 1px solid var(--line); padding: 20px var(--pad) var(--pad); }
     :root[data-theme="light"] .body { padding-top: var(--pad); }
     .meta, .small, .note, .more { font-size: 14px; color: var(--muted); }
-    .meta { align-items: start; margin-bottom: 13px; font-weight: 610; }
+    .meta { flex-wrap: wrap; gap: 4px 8px; align-items: start; margin-bottom: 13px; font-weight: 610; }
     time, .key { flex: none; }
     h1 {
       margin: 0 0 22px;
@@ -145,9 +145,9 @@
     input { flex: 1; min-width: 0; font-size: 16px; border: 1px solid var(--line); padding: 0 14px; background: var(--field); border-radius: 22px; }
     input::placeholder { color: var(--muted); opacity: 1; }
     .note { text-align: center; margin: 12px 0 0; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .mast { position: relative; isolation: isolate; padding-bottom: 18px; }
-    header { padding-top: 14px; gap: 10px; }
-    .status { flex: 1; font-size: 14px; }
+
     .pile {
       padding: 0 14px; border: 1px solid #403734; border-radius: 24px;
       font-size: 14px; font-weight: 700; color: #ffcb9e;
@@ -158,7 +158,7 @@
       mask-image: linear-gradient(transparent, black 30%, black 65%, transparent);
     }
     .queue + .signal {
-      position: absolute; top: 59px; z-index: -1; opacity: .65;
+      position: absolute; top: 48px; z-index: -1; opacity: .65;
     }
     .queue {
       display: flex; flex-wrap: wrap; gap: 15px 0;
@@ -176,7 +176,7 @@
       background: #ffb578; box-shadow: 0 0 5px #ff7825, 0 0 12px 1px #ff672e99; z-index: -1;
     }
     .present::after {
-      content: ""; display: block; margin: -65px auto 0; width: 9px; height: 9px;
+      content: ""; display: block; position: absolute; top: 31px; left: calc(50% - 4px); width: 9px; height: 9px;
       background: #fff6ea; box-shadow: 0 0 9px 3px #ff9045; border-radius: 50%;
     }
     .present { padding-top: 76px; }
@@ -200,12 +200,11 @@
     .urgent .gem::after {
       content: "?"; position: absolute; top: -3px; right: -2px; font-size: 16px;
       width: 24px; height: 24px; background: #ffb57c; color: #190d05;
-      border-radius: 50%; font-weight: 850; box-shadow: 0 0 14px #ff823f99;
+      border-radius: 50%; font-weight: 800; box-shadow: 0 0 14px #ff823f99;
     }
     .node:hover .gem { background: #ffbb7f33; }
+    .node:active .gem { transform: scale(.93); }
     .offline .queue, .offline .queue + .signal { opacity: .38; }
-    .body { border-top: 1px solid var(--line); padding-top: 20px; }
-    .meta { flex-wrap: wrap; gap: 4px 8px; }
     .meta strong { color: var(--ink); }
     .meta time { flex: initial; }
     .activity { align-items: start; padding: 15px 0; }
@@ -227,7 +226,8 @@
   </style>
 </head>
 <body>
-  <main id="app" aria-live="polite"></main>
+  <main id="app"></main>
+  <div id="announcement" role="status" class="sr"></div>
 
   <script>
     const app = document.getElementById("app");
@@ -244,6 +244,7 @@
     let offline = false;
     let busy = false;
     let picked = null; // a promise id, or "pile"
+    let beforePile = null;
     let note = { text: "", bad: false };
     const unfolded = new Set();
     const seen = new Map(); // id -> last state
@@ -410,19 +411,41 @@
     function mark(name) {
       let seed = 2166136261;
       for (const char of name) seed = Math.imul(seed ^ char.codePointAt(0), 16777619) >>> 0;
-      const petals = 3 + seed % 7;
-      const turn = (seed >>> 8) % 36;
       const color = ["#ff9967", "#ffcd7a", "#ff8e82", "#ffbe91"][(seed >>> 16) % 4];
-      const width = 8 + (seed >>> 10) % 11;
-      const twist = (seed >>> 20) % 28 - 14;
+      const style = (seed >>> 15) % 4;
+      const petals = 4 + (seed >>> 5) % 5;
+      const tilt = (seed >>> 12) % 55 - 27;
       let thread = "";
-      for (let i = 0; i < petals; i++) {
-        for (let j = 0; j < 5; j++) {
-          const w = width - j * 1.5;
-          const y = 2 + j * 1.25;
-          thread += `<path transform="rotate(${turn + i * 360 / petals + j * twist / 5})"
-            d="M-7 -9 Q${-w} -25 0 ${-32+y} Q${w} -25 7 -9"
-            stroke="${j === 0 ? "#ffe3bb" : color}" opacity="${1-j*.13}"/>`;
+      function loop(d, angle, layer) {
+        thread += `<path transform="rotate(${angle})" d="${d}"
+          stroke="${layer === 0 ? "#ffe3bb" : color}" opacity="${1-layer*.105}"/>`;
+      }
+      for (let j = 0; j < 6; j++) {
+        const r = 30 - j * 1.6;
+        if (style === 0) {
+          // A pinwheel.
+          for (let i = 0; i < petals; i++) {
+            loop(`M-9 -8 Q-22 -22 0 ${-r} Q-6 -20 9 -8`, tilt + i * 360 / petals + j * 3, j);
+          }
+        } else if (style === 1) {
+          // Intersecting orbits.
+          const w = 14 - j;
+          const rings = 2 + seed % 3;
+          for (let i = 0; i < rings; i++) {
+            loop(`M0 ${-r}a${w} ${r} 0 1 0 .01 0Z`, tilt + i * 180 / rings + j * 2, j);
+          }
+        } else if (style === 2) {
+          // Rounded petals.
+          const w = 12 - j;
+          for (let i = 0; i < petals; i++) {
+            loop(`M-6 -9 C${-w} ${-r-6} ${w} ${-r-6} 6 -9`, tilt + i * 360 / petals, j);
+          }
+        } else {
+          // Long rays with smaller points between.
+          const rays = 6 + 2 * (seed % 3);
+          for (let i = 0; i < rays; i++) {
+            loop(`M-7 -10 Q-2 -14 0 ${-r + (i%2)*8} Q2 -14 7 -10`, tilt + i * 360 / rays, j);
+          }
         }
       }
       return `<span class="gem" aria-hidden="true"><svg viewBox="-32 -32 64 64" fill="none">
@@ -473,7 +496,7 @@
           </div>
           <div class="body">${body}</div>
         </section>
-        ${note.text ? `<p class="note${note.bad ? " bad" : ""}">${esc(note.text)}</p>` : ""}`;
+        ${note.text ? `<p role="status" class="note${note.bad ? " bad" : ""}">${esc(note.text)}</p>` : ""}`;
     }
 
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -498,12 +521,18 @@
         next.value = draft.value;
         next.setSelectionRange(draft.from, draft.to);
       }
-      if (focused) [...app.querySelectorAll("[data-key]")].find((el) => el.dataset.key === focused)?.focus();
+      if (focused) {
+        const target = [...app.querySelectorAll("[data-key]")].find(el => el.dataset.key === focused && !el.disabled);
+        (target || app.querySelector('[aria-pressed="true"], .pile, .node'))?.focus({ preventScroll: true });
+      }
       const history = app.querySelector(".history");
       if (history) history.scrollTop = historyTop;
       // One brief transition per state change. No idle loop or background work.
       if (busy || offline) return;
-      const key = JSON.stringify([picked, app.querySelector("h1")?.textContent]);
+      const key = JSON.stringify([app.querySelector(".node[aria-pressed=true]")?.dataset.id, app.querySelector("h1")?.textContent]);
+      if (lastCard !== key) {
+        document.getElementById("announcement").textContent = app.querySelector(".body")?.innerText || "";
+      }
       if (lastCard && lastCard !== key && !reduce.matches && !document.hidden) {
         app.querySelector(".body")?.animate(
           [{ opacity: .4, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }],
@@ -520,6 +549,9 @@
     function take(snapshot) {
       const selected = app.querySelector('[aria-pressed="true"]')?.dataset.id;
       const incoming = snapshot.promises.find(p => p.state === "broken" && seen.get(p.id) !== "broken");
+      const resumed = snapshot.promises.some(p => p.id === selected && seen.get(p.id) === "broken" && p.state !== "broken");
+      if (snapshot.promises.some(p => p.state === "open" && !seen.has(p.id))
+        && state.promises.some(p => p.id === picked && p.state === "kept")) picked = null;
       for (const p of snapshot.promises) {
         if (loaded && seen.get(p.id) !== p.state) {
           note = { text: "", bad: false };
@@ -527,7 +559,8 @@
         }
         seen.set(p.id, p.state);
       }
-      if (incoming && !app.querySelector("input")?.value) picked = incoming.id;
+      if (resumed) picked = snapshot.promises.find(p => p.state === "broken")?.id || picked;
+      if (loaded && incoming && !app.querySelector("input")?.value) picked = incoming.id;
       state = snapshot;
       loaded = true;
       render();
@@ -548,7 +581,6 @@
         const data = await res.json();
         if (!res.ok) note = { text: data.error || "That did not work.", bad: true };
         else if (action === "check" && !data.ok) note = { text: "Still no proof.", bad: false };
-
         else if (action === "extend") note = { text: "10 more minutes.", bad: false };
         await refresh();
       } catch {
@@ -571,8 +603,13 @@
       if (!el) return;
       const { act, id } = el.dataset;
       if (act === "pick") picked = id;
-      else if (act === "pile") picked = picked === "pile" ? null : "pile";
-      else if (act === "unfold") unfolded.has(id) ? unfolded.delete(id) : unfolded.add(id);
+      else if (act === "pile") {
+        if (picked === "pile") picked = beforePile;
+        else {
+          beforePile = picked;
+          picked = "pile";
+        }
+      } else if (act === "unfold") unfolded.has(id) ? unfolded.delete(id) : unfolded.add(id);
       else if (act === "answer") return answer(id);
       else return send(id, act, act === "extend" ? { duration: "10m" } : {});
       note = { text: "", bad: false };
@@ -580,6 +617,19 @@
     });
 
     app.addEventListener("keydown", (event) => {
+      if (event.isComposing) return;
+      if (event.key === "Escape" && picked === "pile") {
+        picked = beforePile;
+        render();
+        app.querySelector(".pile")?.focus();
+      }
+      if (event.target.matches(".node") && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
+        event.preventDefault();
+        const nodes = [...app.querySelectorAll(".node")];
+        const index = nodes.indexOf(event.target) + (event.key === "ArrowRight" ? 1 : -1);
+        nodes[(index + nodes.length) % nodes.length].click();
+        app.querySelector('[aria-pressed="true"]')?.focus();
+      }
       if (event.key === "Enter" && event.target.tagName === "INPUT") answer(event.target.dataset.id);
     });
 
