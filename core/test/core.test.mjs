@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -12,6 +14,7 @@ import {
   extendPromise,
   getPromise,
   listPromises,
+  reportActivity,
   startServer,
   sweepDeadlines,
 } from "../src/index.mjs";
@@ -169,7 +172,9 @@ test("UI server binds strictly to localhost, runs deadline timer, and serves UI 
     assert.match(html, /XPP/);
     assert.doesNotMatch(html, /@@|https?:\/\//);
     assert.match(html, /data:font\/woff2;base64,d09GMg/);
-    assert.equal(html.match(/data:image\/webp;base64,UklGR/g)?.length, 3);
+    assert.match(html, /<svg viewBox="0 0 100 100">/);
+    assert.match(html, /<svg class="thread"/);
+    assert.doesNotMatch(html, /<img |<script src=|data:image\/webp/);
 
     // Wait for core server timer to trip the 150ms deadline automatically
     await new Promise((r) => setTimeout(r, 280));
@@ -192,4 +197,36 @@ test("UI server binds strictly to localhost, runs deadline timer, and serves UI 
   } finally {
     await srv.close();
   }
+});
+
+test("worker activity is optional, timestamped independently and limited to open work", (t) => {
+  const dir = makeTempDir();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const opts = { storePath: path.join(dir, "store.json") };
+  const p = createPromise({
+    from: "lead", to: "helper", expect: "A list", deadline: "5m",
+    evidence: [{ kind: "file_exists", path: "list.txt", cwd: dir }],
+  }, opts);
+  const cli = fileURLToPath(new URL("../bin/xpp.mjs", import.meta.url));
+  const result = JSON.parse(execFileSync(process.execPath, [
+    cli, "activity", p.id, "--text", "  Reading  ", "--json", "--store", opts.storePath,
+  ]));
+  assert.equal(result.activity.text, "Reading");
+  for (const text of [" ", true, "x".repeat(241)]) {
+    assert.throws(() => reportActivity(p.id, text, opts), /Activity/);
+  }
+  const nowMs = Date.now();
+  reportActivity(p.id, "<script>", { ...opts, nowMs });
+  assert.deepEqual(getPromise(p.id, opts), { ...p, activity: { text: "<script>", at: new Date(nowMs).toISOString() } });
+  breakPromise(p.id, { reason: "question" }, opts);
+  assert.throws(() => reportActivity(p.id, "Reading", opts), /open/);
+  assert.equal(answerPromise(p.id, { answer: "Yes" }, opts).activity, undefined);
+  reportActivity(p.id, "Reading", opts);
+  assert.throws(() => reportActivity(p.id, "Late", { ...opts, nowMs: Date.parse(p.deadline) }), /open/);
+  assert.equal(getPromise(p.id, opts).activity, undefined);
+  extendPromise(p.id, {}, opts);
+  reportActivity(p.id, "Saving", opts);
+  fs.writeFileSync(path.join(dir, "list.txt"), "ok");
+  assert.equal(checkPromise(p.id, opts).promise.activity, undefined);
+  assert.throws(() => reportActivity(p.id, "Reading", opts), /open/);
 });

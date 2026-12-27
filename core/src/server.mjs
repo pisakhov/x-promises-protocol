@@ -65,10 +65,10 @@ export async function startServer({
     throw new Error(`Refusing to bind to "${host}". XPP UI binds to localhost only (127.0.0.1).`);
   }
 
-  // Inline the fixed local assets once. No asset routes or third-party requests.
+  // The artwork is inline SVG. Embed the typeface once at startup.
   const uiHtml = fs.readFileSync(UI_HTML_PATH, "utf8").replace(
-    /@@(manrope\.woff2|(?:track|break|kept)\.webp)@@/g,
-    (_, file) => fs.readFileSync(path.join(__dirname, "filament", file), "base64"),
+    "@@manrope.woff2@@",
+    fs.readFileSync(path.join(__dirname, "filament", "manrope.woff2"), "base64"),
   );
   const clients = new Set();
   let lastSerialized = "";

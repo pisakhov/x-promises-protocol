@@ -2,6 +2,8 @@
 
 The short version is in the [README](../README.md). The rules are in the [spec](../SPEC.md).
 
+[Claude Code](../claude-code) · [Codex](../codex) · [Pi](../pi) · [LangChain](../langchain) · [Google ADK](../google-adk)
+
 ## What has been tested
 
 Each folder has a thin adapter, install steps and a runnable check. No MCP server is used, and every adapter points to the same local page (`http://127.0.0.1:7420`).
@@ -32,6 +34,9 @@ node core/bin/xpp.mjs promise \
   --file hello.txt \
   --cmd "test -s hello.txt"
 
+# the worker may quietly record a step using the ID printed above
+node core/bin/xpp.mjs activity "YOUR_PROMISE_ID" --text "Writing the greeting"
+
 # check the proof; it closes as kept only when every check passes
 node core/bin/xpp.mjs check --to coder
 ```
@@ -56,3 +61,7 @@ python3 google-adk/test_callbacks.py
 - **Localhost only.** The page refuses to bind to anything other than `127.0.0.1`, `localhost` or `::1`.
 - **Hooks do not run while idle.** Keep `xpp ui` or `xpp watch` running so the deadline timer can catch late promises.
 - **Small v0.1 scope.** Local JSON storage (`~/.xpp/promises.json` or `$XPP_STORE`) and two kinds of proof (`command`, `file_exists`). Each adapter's README has its own limits.
+
+## Prior art
+
+[Promise Theory](https://markburgess.org/promises.html) by Mark Burgess, Winograd and Flores' [Language/Action Perspective](https://en.wikipedia.org/wiki/Language/action_perspective), and [Mentu's Commitment Protocol](https://github.com/mentu-ai/commitment-protocol).

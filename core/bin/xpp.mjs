@@ -3,6 +3,7 @@ import http from "node:http";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
+  reportActivity,
   answerPromise,
   breakPromise,
   cancelPromise,
@@ -58,6 +59,7 @@ Commands:
   xpp check [<id>] [--to <worker>] [--all] [--soft]
   xpp list [--state open|broken|kept|cancelled] [--to <worker>]
   xpp show <id>
+  xpp activity <id> --text "..."
   xpp break <id> --reason <stuck|question|late|evidence_failed> [--detail "..."] [--question "..."]
   xpp extend <id> [--by 10m] [--note "..."]
   xpp answer <id> --text "..."
@@ -216,6 +218,14 @@ async function main() {
     const p = getPromise(id, { storePath });
     if (!p) throw new Error(`Promise not found: ${id}`);
     console.log(JSON.stringify(p, null, 2));
+    return;
+  }
+
+  if (cmd === "activity") {
+    const id = positionals[1];
+    if (!id) throw new Error("Provide a promise <id>.");
+    const p = reportActivity(id, flags.text, { storePath });
+    console.log(asJson ? JSON.stringify(p, null, 2) : `${p.id}  ${p.activity.text}`);
     return;
   }
 

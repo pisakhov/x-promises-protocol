@@ -26,10 +26,16 @@ A promise is a single JSON object stored locally:
 | `break_detail` | string \| null | no | Short factual detail (e.g. failing command output or worker note). |
 | `question` | string \| null | no | The single question shown to the human on the card. |
 | `human_note` | string \| null | no | Optional instruction or answer recorded when the human resumes a broken promise. |
+| `activity` | object | no | Latest worker report `{text, at}` while open. See below. |
 | `attempts` | number | yes | Count of evidence checks run against this promise. |
 | `last_check` | object \| null | no | Latest evidence evaluation (`checked_at`, `ok`, `results`). |
 
 ---
+
+A worker can quietly replace its activity with `xpp activity <id> --text "Comparing train times"`.
+Trim the text (1–240 UTF-16 units) and stamp `at` in UTC on receipt. Only open promises
+accept updates. Remove the report on leaving open. It neither changes `updated_at` nor
+extends a deadline, counts as proof, or guarantees the worker is still running.
 
 ## 2. States and Transitions
 

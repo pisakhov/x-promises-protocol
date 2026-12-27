@@ -59,6 +59,7 @@ export function sweepDeadlines({ storePath = defaultStorePath(), nowMs = Date.no
     const nowIso = new Date(nowMs).toISOString();
     for (const p of db.promises) {
       if (p.state === "open" && Date.parse(p.deadline) <= nowMs) {
+        delete p.activity;
         p.state = "broken";
         p.break_reason = "late";
         p.break_detail = `Deadline passed at ${p.deadline}`;
@@ -157,6 +158,7 @@ export function checkPromise(
     p.updated_at = nowIso;
 
     if (check.ok) {
+      delete p.activity;
       p.state = "kept";
       p.closed_at = nowIso;
       p.break_reason = null;
@@ -167,6 +169,7 @@ export function checkPromise(
         .filter((r) => !r.ok)
         .map((r) => r.summary)
         .join("; ");
+      delete p.activity;
       p.state = "broken";
       p.break_reason = "evidence_failed";
       p.break_detail = failedSummary || "Evidence check failed";
@@ -193,11 +196,25 @@ export function breakPromise(
     if (p.state === "kept" || p.state === "cancelled") {
       throw new Error(`Cannot break terminal promise ${id} (state: ${p.state}).`);
     }
+    delete p.activity;
     p.state = "broken";
     p.break_reason = reason;
     p.break_detail = detail ? String(detail).trim() : null;
     p.question = question ? String(question).trim() : defaultQuestion(reason, detail);
     p.updated_at = nowIso;
+    return { ...p };
+  }, storePath);
+}
+
+export function reportActivity(id, text, { storePath = defaultStorePath(), nowMs = Date.now() } = {}) {
+  const note = typeof text === "string" && text.trim();
+  if (!note || note.length > 240) throw new Error("Activity must be 1–240 characters.");
+  sweepDeadlines({ storePath, nowMs });
+  return updateDb((db) => {
+    const p = db.promises.find((item) => item.id === id);
+    if (!p) throw new Error(`Promise not found: ${id}`);
+    if (p.state !== "open") throw new Error("Only open promises accept activity.");
+    p.activity = { text: note, at: new Date(nowMs).toISOString() };
     return { ...p };
   }, storePath);
 }
@@ -264,6 +281,7 @@ export function cancelPromise(id, { storePath = defaultStorePath(), nowMs = Date
     if (p.state === "kept") {
       throw new Error(`Cannot cancel already kept promise ${id}.`);
     }
+    delete p.activity;
     p.state = "cancelled";
     p.closed_at = nowIso;
     p.updated_at = nowIso;

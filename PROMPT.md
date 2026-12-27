@@ -29,7 +29,10 @@ Rules:
   a check from the worker's reply, tool output or stop payload. Never add or edit a check
   later. If you are the worker and got no check, ask for one; do not write your own.
 - Evidence commands run with the user's permissions.
-- Silence means on track. Send no progress updates about an open promise.
+- Stay quiet while on track. As the worker you may record a real step locally with
+  xpp activity <id> --text "Comparing train times". This replaces optional activity
+  {text (1–240 UTF-16 units after trimming), at (UTC timestamp)} on open promises only.
+  Clear it when leaving open. Never infer activity or use it as proof.
 - A promise is kept only when its evidence passes. "Done" is a claim, not evidence. When the
   worker says done, run the checks and record the result.
 - A promise breaks for exactly four reasons. Set break_reason and ask one question:
